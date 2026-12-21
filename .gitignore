@@ -19,3 +19,7 @@ dataset/*
 coverage/
 .DS_Store
 Thumbs.db
+
+ai_engine/Ultralytics/
+.gradio/
+*.local.json

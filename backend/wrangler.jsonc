@@ -1,6 +1,10 @@
 {
-  "$schema": "../node_modules/wrangler/config-schema.json",
-  "name": "smartpark-ai-api",
-  "main": "src/index.ts",
-  "compatibility_date": "2025-09-01"
+ "$schema":"../node_modules/wrangler/config-schema.json",
+ "name":"smartpark-ai-api",
+ "main":"src/index.ts",
+ "compatibility_date":"2025-09-01",
+ "workers_dev":true,
+ "preview_urls":false,
+ "d1_databases":[{"binding":"DB","database_name":"smartpark-campus","database_id":"3bf3829c-c0f3-4932-844b-3d8d063350f0"}],
+ "vars":{"ALLOWED_ORIGINS":"https://awt-sriram.github.io","HF_SPACE_URL":"https://sriii77-smartpark.hf.space"}
 }

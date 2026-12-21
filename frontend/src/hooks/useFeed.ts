@@ -1,0 +1,79 @@
+import { useEffect, useState } from "react";
+import { api } from "../api/client";
+export type User = {
+  id: number;
+  name: string;
+  role: string;
+  email: string;
+  vehicle: string;
+  active: number;
+};
+export type Zone = { id: string; name: string; x: number; y: number };
+export type Slot = {
+  id: string;
+  zone: string;
+  status: string;
+  restricted: number;
+  vehicle: string;
+  stale: boolean;
+  polygon: number[][];
+};
+export type Data = {
+  zones: Zone[];
+  slots: Slot[];
+  mode: string;
+  cameras: number;
+  ts: number;
+  interval: number;
+  summary: {
+    total: number;
+    occupied: number;
+    available: number;
+    restricted: number;
+    unknown: number;
+    utilization: number | null;
+  };
+  recommendation: { id: string; zone: string; distance: number } | null;
+};
+export type Sample = {
+  ts: number;
+  available: number;
+  occupied: number;
+  unknown: number;
+  mode: string;
+  zone: string;
+};
+export function useFeed(path: string, version: number) {
+  const [state, set] = useState<{
+    data: Data;
+    history: Sample[];
+    path: string;
+  }>();
+  const [error, err] = useState(false);
+  useEffect(() => {
+    let stopped = false,
+      timer: number;
+    async function read() {
+      try {
+        const [parking, hist] = await Promise.all([
+          api.get("/api/parking?" + path),
+          api.get("/api/history?" + path),
+        ]);
+        if (!stopped) {
+          set({ data: parking.data, history: hist.data, path });
+          err(false);
+        }
+      } catch {
+        if (!stopped) err(true);
+      } finally {
+        if (!stopped) timer = window.setTimeout(read, 15000);
+      }
+    }
+    if (path) read();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [path, version]);
+  return { state: state?.path === path ? state : undefined, error };
+}
