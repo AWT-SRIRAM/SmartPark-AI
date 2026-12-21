@@ -6,6 +6,12 @@ SmartPark is a campus parking class project. The live website starts in **simula
 
 [Step-by-step walkthrough for all roles](documentation/walkthrough.md)
 
+### Open on a phone
+
+Scan this code or share the full address `https://awt-sriram.github.io/SmartPark-AI/`. Keep the capital letters and the project path.
+
+![QR code for the SmartPark AI dashboard](documentation/SmartPark-QR.png)
+
 ## Try the demo
 
 1. Choose **Create account**, select student or faculty, and set a unique password of at least ten characters.

@@ -32,6 +32,10 @@ The prototype is deployed on [GitHub Pages](https://awt-sriram.github.io/SmartPa
 
 8,640 synthetic zone-hour rows, 6,912 training and 1,728 chronological holdout rows. MAE 4.0732 percentage points, RMSE 5.2706 percentage points, R² 0.9747. These values describe simulated data only.
 
+## Mobile verification
+
+- Mobile follow-up: the GitHub root and lowercase path returned 404. The exact project URL returned 200. A separate interrupted chart download blanked the dashboard. After isolating the chart, a 360 px local browser test with the chart request forced to HTTP 503 still displayed the map, totals and compact trend. The QR code was decoded and matched the canonical project URL.
+
 ## Remaining verification and limitations
 
 - No physical webcam, campus feed or real parking ground truth was available. Disconnection was tested through stale readings, not by unplugging a device. Production settings were left in simulation. Admin operations were tested via API, not every admin browser interaction.
