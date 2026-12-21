@@ -26,8 +26,7 @@ import { api } from "../api/client";
 import { useFeed, type User, type Zone } from "../hooks/useFeed";
 import { Campus } from "../components/Campus";
 import { Lot, Suggestion, Trend } from "../components/Parking";
-import { lazy, Suspense } from "react";
-const Admin = lazy(() => import("./Admin"));
+import Admin from "./Admin";
 
 function Brand() {
   return (
@@ -121,7 +120,7 @@ function Login({ login }: { login: (u: User) => void }) {
             />
           </label>
           {register && (
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <label>
                 Role
                 <select name="role">
@@ -433,9 +432,7 @@ export default function App() {
           ) : !data || !s ? (
             <p>Loading availability…</p>
           ) : admin ? (
-            <Suspense fallback={<p>Loading…</p>}>
-              <Admin data={data} refresh={refresh} msg={msg} />
-            </Suspense>
+            <Admin data={data} refresh={refresh} msg={msg} />
           ) : (
             <>
               {["/", "/map", "/history"].includes(path) && (

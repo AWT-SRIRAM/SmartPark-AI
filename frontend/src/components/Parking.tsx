@@ -8,8 +8,55 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import type { Data, Sample } from "../hooks/useFeed";
-import { lazy } from "react";
-export const Trend = lazy(() => import("./Trend"));
+import { lazy, Suspense } from "react";
+
+// Keep the dashboard usable even if a phone loses connectivity mid-download.
+const Chart = lazy(() =>
+  import("./Trend").catch(() => ({ default: CompactTrend })),
+);
+function CompactTrend({ history }: { history: Sample[] }) {
+  const totals = new Map<number, number>();
+  for (const row of history)
+    totals.set(row.ts, (totals.get(row.ts) ?? 0) + row.occupied);
+  const items = [...totals].slice(0, 24).reverse();
+  const peak = Math.max(1, ...items.map(([, n]) => n));
+  return (
+    <section className="panel">
+      <h2>Occupancy trend</h2>
+      {items.length ? (
+        <>
+          <p>Occupied spaces · Last {items.length} readings</p>
+          <div
+            className="flex h-32 items-end gap-1 mt-3"
+            aria-label="Occupied spaces over time"
+          >
+            {items.map(([time, n]) => (
+              <span
+                key={time}
+                className="flex-1 rounded-t bg-blue-500"
+                title={new Date(time * 1000).toLocaleTimeString() + " · " + n}
+                style={{ height: Math.max(1, (n * 100) / peak) + "%" }}
+              />
+            ))}
+          </div>
+          <small>
+            Latest {items.at(-1)?.[1]} · Peak{" "}
+            {Math.max(...items.map(([, n]) => n))}
+          </small>
+        </>
+      ) : (
+        <p>Waiting for readings</p>
+      )}
+    </section>
+  );
+}
+export function Trend({ history }: { history: Sample[] }) {
+  return (
+    <Suspense fallback={<CompactTrend history={history} />}>
+      <Chart history={history} />
+    </Suspense>
+  );
+}
 export function Lot({ data }: { data: Data }) {
   const [selected, pick] = useState("");
   const current = data.slots.find((s) => s.id === selected);

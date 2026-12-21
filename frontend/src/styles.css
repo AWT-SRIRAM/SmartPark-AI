@@ -644,4 +644,15 @@ th {
   .formwrap form {
     gap: 15px;
   }
+  .login input:not([type=checkbox]), .login select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .intro h1 {
+    font-size: 25px;
+  }
+  .login article > svg {
+    width: 36%;
+  }
 }
