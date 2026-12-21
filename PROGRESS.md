@@ -41,3 +41,6 @@ The prototype is deployed on [GitHub Pages](https://awt-sriram.github.io/SmartPa
 - No physical webcam, campus feed or real parking ground truth was available. Disconnection was tested through stale readings, not by unplugging a device. Production settings were left in simulation. Admin operations were tested via API, not every admin browser interaction.
 - Confirm account quota headroom in the dashboards before a sustained demonstration. GPU allocation, latency and CPU fallback speed vary. No sustained load or exhaustion test was performed.
 - The public Space and self-declared campus roles are appropriate for demonstration media only. See the [operator guide](documentation/operations.md) for limits and the [walkthrough](documentation/walkthrough.md) for usage.
+
+## PSGCAS upgrade
+Phase 1 audited the baseline and six pinned sources. Local backup created. See FEATURE_GAP_ANALYSIS.md, REPOSITORY_ANALYSIS.md, THIRD_PARTY_NOTICES.md and IMPLEMENTATION_PLAN.md. Real document uploads disabled pending private storage and permission.
