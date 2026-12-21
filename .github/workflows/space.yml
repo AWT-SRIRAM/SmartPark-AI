@@ -1,0 +1,31 @@
+name: Publish AI Space
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ai_engine/**', '.github/workflows/space.yml']
+permissions:
+  contents: read
+concurrency:
+  group: smartpark-space
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install "huggingface_hub>=1.16,<3"
+      - name: Upload application files
+        env:
+          HF_TOKEN: ${{ secrets.HUGGING_FACE_SMART_PARK }}
+        run: |
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          api=HfApi()
+          api.upload_folder(repo_type="space",repo_id="sriii77/Smartpark",folder_path="ai_engine",
+                            allow_patterns=["*.py","README.md","requirements.txt"],
+                            commit_message="Publish SmartPark AI service")
+          PY
