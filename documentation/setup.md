@@ -1,17 +1,73 @@
-# Local setup
+# Setup and deployment
 
-Run commands in PowerShell from D:\SmartPark-AI. Use the same directory for both terminals.
+Run PowerShell in the SmartPark workspace. The tested workstation has Node 24, npm 11, Git and Python 3.12. Local development is independent of other projects.
 
-1. Check Node, npm, Git and Python with `node --version`, `npm --version`, `git --version` and `py -3.12 --version`.
-2. On a fresh checkout run `npm ci` at the root. The two JavaScript workspaces share package-lock.json.
-3. Create the isolated Python environment once with `py -3.12 -m venv ai_engine/.venv`. No model packages are required in Phase 1.
-4. Run `npm test` and `npm run build`. The Worker build is a local Wrangler dry run.
-5. Run `npm run dev:web` and open http://localhost:5173. In another terminal run `npm run dev:api`. The local Worker at http://localhost:8787 returns a JSON 404 until routes are implemented. Stop each with Ctrl+C.
+## Run locally
 
-## Configuration
+```powershell
+Set-Location D:\SmartPark-AI
+npm ci
+Set-Location backend
+npx wrangler d1 migrations apply smartpark-campus --local
+npx wrangler d1 execute smartpark-campus --local --file seeds/demo.sql
+if (!(Test-Path .dev.vars)) {
+  node -e "require('fs').writeFileSync('.dev.vars','ALLOWED_ORIGINS=http://localhost:5173\nJWT_SECRET='+require('crypto').randomBytes(48).toString('hex')+'\nHF_SPACE_URL=http://127.0.0.1:7864',{flag:'wx'})"
+}
+node provision.mjs --local
+Set-Location ..
+npm run dev:api
+```
 
-No credentials are needed for the scaffold. When connecting services, copy frontend/.env.example to frontend/.env.local and backend/.dev.vars.example to backend/.dev.vars. Set VITE_API_URL to the Worker origin and ALLOWED_ORIGINS to trusted frontend origins. Keep JWT_SECRET and any HF_TOKEN private to the Worker. DB will be a Wrangler D1 binding. The AI example lists proposed model settings.
+Run provisioning once per new local database. It refuses to overwrite its credential file. Local D1 needs no Cloudflare login. Start the frontend in a second terminal with `npm run dev:web`. Open http://localhost:5173. For a different Worker address copy frontend/.env.example to frontend/.env.local and set VITE_API_URL. Only public values belong in Vite variables.
 
-## Deployment boundaries
+The Worker uses the Space URL in backend/wrangler.jsonc unless overridden in backend/.dev.vars. To use local inference, set HF_SPACE_URL to http://127.0.0.1:7864 there and restart Wrangler. For private Spaces, provide a scoped HF_TOKEN to the Worker only. Simulation and the bundled forecast fallback work without an AI server.
 
-The target roots are frontend for Vercel, backend for Cloudflare Workers and D1, and ai_engine for the existing Hugging Face Gradio Space. No deployment is configured against a live account. Phase 12 will cover account checks, secrets, release commands and verification. Obtain approval before modifying existing deployments.
+## AI setup
+
+```powershell
+py -3.12 -m venv ai_engine/.venv
+ai_engine/.venv/Scripts/python.exe -m pip install --upgrade pip
+ai_engine/.venv/Scripts/python.exe -m pip install --timeout 180 -r ai_engine/requirements.txt
+ai_engine/.venv/Scripts/python.exe ai_engine/train_model.py
+Set-Location ai_engine
+$env:GRADIO_SERVER_PORT='7864'
+$env:YOLO_CONFIG_DIR=(Get-Location).Path+'/.venv/yolo'
+.venv/Scripts/python.exe app.py
+```
+
+The Space's `spaces` dependency is only used on hosted ZeroGPU. If a local platform lacks compatible wheels, install the remaining requirements without that line. The first detection downloads YOLOv8n weights. Keep MODEL_WEIGHTS pointed at a trusted checkpoint. Launch Gradio only on loopback locally. No Docker SDK is needed.
+
+Training writes dataset/synthetic_demand.csv, ai_engine/demand.joblib and backend/src/services/forest.json. Only the last belongs in Git. The Space trains the same deterministic forest on first forecast if it has no local model. The model uses hour, Monday-based weekday, previous observed occupancy percentage, zone, working day and event. The 80/20 split is chronological. All three zones at a timestamp stay together.
+
+## Cloudflare
+
+This repository already targets a deployed Worker and D1 database. Do not recreate them or reseed a live campus. For a separate authorized installation create a fresh D1 database with `npx wrangler d1 create smartpark-campus`, update database_id under the DB binding and choose a unique Worker name. Run these commands from backend after verifying the account and target.
+
+```powershell
+npx wrangler login --device
+npx wrangler whoami
+npx wrangler d1 migrations apply smartpark-campus --remote
+# Only on an empty demo database
+npx wrangler d1 execute smartpark-campus --remote --file seeds/demo.sql
+# Generate once for a new installation
+node -e "require('fs').writeFileSync('.env.deploy','JWT_SECRET='+require('crypto').randomBytes(48).toString('hex'),{flag:'wx'})"
+npx wrangler deploy --secrets-file .env.deploy
+```
+
+Use an existing secret for subsequent releases. Routine `npx wrangler deploy` preserves established secrets. Rotate with `npx wrangler secret put JWT_SECRET` when necessary, invalidating old sessions. Move the generated signing secret to a secure vault. Keep ALLOWED_ORIGINS restricted to trusted origins without paths or trailing slashes. The existing production origin is https://awt-sriram.github.io. HF_SPACE_URL is the app host https://sriii77-smartpark.hf.space. Check GET /health for JSON with ok true. Never expose JWT_SECRET, a write token or D1 credentials to the browser.
+
+## Administrator access
+
+Only a signed-in D1 operator can provision an administrator. From backend run `node provision.mjs --remote` once for a unique demo login, or append an unused email as the final argument. A random password goes to backend/admin-remote.local.json and a salted PBKDF2-SHA256 hash goes to D1. Existing users cannot be promoted by this script. Keep the file private, transfer the password to a password manager and remove the plaintext copy when safe. A failed command can leave an unverified file. Check D1 before retrying. Public registration is limited to student and faculty.
+
+## GitHub Pages and Hugging Face
+
+- In the repository Pages settings select GitHub Actions. The Pages workflow tests and builds on Node 24, then publishes frontend/dist. The public VITE_API_URL is set in .github/workflows/pages.yml. Keep the Vite base /SmartPark-AI/ and hash routing for direct navigation.
+- The Space workflow publishes Python files, requirements and SDK metadata to sriii77/Smartpark using the GitHub Actions secret HUGGING_FACE_SMART_PARK. Scope its write access to that Space. No token is included in the published files. Select the existing ZeroGPU hardware in the Space. A successful GitHub upload can precede a failed Space build, so check runtime status and the health_status queue.
+- Workflows run on relevant pushes to main or via workflow_dispatch. Worker deployment remains explicit through Wrangler. Confirm before replacing a deployed application or creating a paid resource. Inspect account quotas before extended demonstrations. No purchased compute is required by the simulation.
+
+## Verification
+
+At repository root run `npm test`, `npm run build`, `py -3.12 tests/schema.py` and `ai_engine/.venv/Scripts/python.exe tests/vision.py`. With local servers running, use `node tests/api.mjs`, `node tests/admin.mjs` and `ai_engine/.venv/Scripts/python.exe tests/media.py`. Use a seeded disposable local database for API tests. They create local accounts, change settings and exercise test records. Admin tests require local provisioning, the Ultralytics sample image and a reachable Gradio instance. Local tests should use a local HF_SPACE_URL to avoid network calls.
+
+For authorized production tests, `node tests/deployed.mjs --live` creates a test student on its first run, stores its login in ignored tests/smoke.local.json and requests a forecast. The media test accepts an optional Space host and will use inference quota when pointed at ZeroGPU.

@@ -1,18 +1,12 @@
-import { sign } from "hono/jwt";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-const secret = readFileSync("backend/.dev.vars", "utf8")
-  .match(/^JWT_SECRET=(.+)$/m)[1]
-  .trim();
-const jwt = await sign(
-  {
-    sub: process.env.TEST_ADMIN_ID || "1",
-    iss: "smartpark",
-    exp: Math.floor(Date.now() / 1000) + 600,
-  },
-  secret,
-  "HS256",
-);
+const login = await fetch("http://127.0.0.1:8787/auth/login", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: readFileSync("backend/admin-local.local.json", "utf8"),
+});
+assert.equal(login.status, 200);
+const { token: jwt } = await login.json();
 async function call(path, b, status = 200) {
   const r = await fetch("http://127.0.0.1:8787/api/" + path, {
     method: b ? "POST" : "GET",

@@ -1,40 +1,39 @@
 # SmartPark AI progress
 
-## Phase 1 complete — awaiting approval for Phase 2
+The prototype is deployed on [GitHub Pages](https://awt-sriram.github.io/SmartPark-AI/), [Cloudflare Workers](https://smartpark-ai-api.smartpark-backend.workers.dev/health), D1 and [Hugging Face](https://huggingface.co/spaces/sriii77/Smartpark). The selected source is simulation.
 
-- Switched local production build to GitHub Pages with hash routing. Verified /SmartPark-AI/assets/ paths and reran all three scaffold tests successfully. No publication.
-- Public Space sriii77/Smartpark reports NO_APP_FILE with ZeroGPU requested. Local Wrangler is signed out.
-
-- Verified the empty D:\smartpark-ai workspace, initialized main and linked origin to https://github.com/AWT-SRIRAM/SmartPark-AI.git. No cloud deployment.
-- Created npm workspaces, package lock, Vite preview, Worker scaffold, Python virtual environment, module placeholders, test layout, environment examples and setup documentation.
-- Local tools were Node 24.15.0, npm 11.12.1, Python 3.12.3, Git 2.53.0.windows.3 and VS Code 1.151.1. Node 22 was recommended but only the installed Node 24 was tested.
-
-## Verification
-
-| Local check | Result |
+| Phase | Delivered |
 | --- | --- |
-| npm test | 3/3 passed for structure, public configuration and Git exclusions |
-| npm run build | Both TypeScript checks, Vite production build and Wrangler dry run passed |
-| Python 3.12 compileall -l ai_engine | Six placeholder modules compiled |
-| npm ls --depth=0 | Direct dependencies resolved. npm marked @emnapi/runtime, @img/sharp-wasm32 and tslib extraneous in the local install. |
+| 1 | Isolated workspace, npm workspaces, Python environment and repository. GitHub Pages superseded Vercel at the user's request. |
+| 2 | D1 schema, nine application tables plus rate limits, constraints, indexes and idempotent demo seed. Local and remote migrations passed. |
+| 3 | JWT, PBKDF2 password hashing, restricted roles, rate limits, CORS, profiles and parking APIs. |
+| 4 | Responsive React dashboard, themes, map, filters, profile and navigation. |
+| 5 | Labelled simulation, polling, restricted bays, history and configurable demand. |
+| 6 | Gradio queue, YOLOv8n detection and ZeroGPU with CPU fallback. |
+| 7 | Polygon configuration, temporal voting, stale states and annotations. |
+| 8 | Worker validation, D1 updates, JPEG, MP4 and sampled webcam controls. |
+| 9 | Gate-based recommendations, synthetic training, Space prediction and Worker forest fallback. |
+| 10 | Administration, analytics, account controls, violations, settings and CSV. |
+| 11 | Local, mocked, browser and deployed checks below. |
+| 12 | GitHub Actions for the dashboard and Space. Worker deployed via Wrangler. Private demo administrator provisioned and verified. |
 
-No mocked integration or deployed-service tests yet. No bindings or credentials are required at this stage. The preview has no live data. AI dependencies and inference are pending. Cloud limits and ZeroGPU quota are unverified.
+## Verification record
 
-## Remaining work
+- Local Node 24.15.0, npm 11.12.1, Python 3.12.3, Git 2.53.0 and VS Code 1.151.1. Both TypeScript builds, the Vite production bundle and Wrangler dry run passed. npm audit --omit=dev reported zero vulnerabilities at test time.
+- Seven Node tests passed, including structure, exclusions, recommendation, staleness and mocked Gradio failures. SQLite foreign keys and repeated seed passed. Three Python tests passed for geometry, voting, invalid video and forecasting.
+- Local Worker and D1 tested public admin denial, duplicate email, invalid login, protected routes, seeded simulation, empty/full zones, invalid polygons and invalid video. Initial forecasts could miss stale simulation readings. Refreshing before prediction fixed the failure.
+- Local CPU processed a sample bus and generated JPEG and MP4 media. Local Gradio 5.49.1 was used for initial protocol tests. The deployed Space uses the supplied Gradio 6.34.0 SDK. Mock tests cover HTTP 429, heartbeat and complete events, incorrect slot IDs, inconsistent counts and old timestamps.
+- Local Worker to hosted Space detected the sample bus with a matching test polygon on ZeroGPU. A repeat returned CPU. The hosted Space processed the generated MP4 on ZeroGPU and a JPEG on CPU. Both returned annotated images. Preconfigured sample polygons did not match the unrelated sample bus photo, which demonstrated the need for alignment.
+- Production Worker and D1 passed health, origin restriction, anonymous denial, student signup, login, admin denial, parking, hosted forecast, history and notification checks. Verified private administrator login, overview and CSV. Two non-delivery test identities were created for student API and faculty browser checks.
+- Browser testing on the public Pages site verified faculty signup, 72 spaces, Library two-wheeler filtering, West gate, slot details, event forecast, history, notifications, dark mode, saved vehicle preference after logout and login, mobile menu and sign-out. No horizontal overflow at the tested 390 px viewport.
+- [Space publication](https://github.com/AWT-SRIRAM/SmartPark-AI/actions/runs/50744270246) and [Pages publication](https://github.com/AWT-SRIRAM/SmartPark-AI/actions/runs/50745038843) succeeded.
 
-2. D1 schema, migrations, seed data and local database tests (approval required).
-3. Authentication, roles and parking APIs.
-4. Responsive dashboards and map.
-5. Simulation mode.
-6. Gradio ZeroGPU engine and CPU fallback.
-7. Polygon mapping and occupancy smoothing.
-8. Integration, polling and camera workflows.
-9. Recommendations and synthetic demand forecasting.
-10. Admin analytics and reports.
-11. Functional tests, security review and fixes.
-12. Deployment configuration, account checks and verification within approved scope.
+## Synthetic evaluation
 
-Phase 2 — SQLite schema, FK checks and repeat seed test passed. Created smartpark-campus in APAC.
-Phase 3 — Local Wrangler API tests passed for public role restrictions, duplicate account, invalid login, signed session, admin denial, parking and history.
-Phases 4 and 5 — production bundle built and D1 simulation passed local API checks. Remote D1 migrated and seeded.
-Phases 6–10 — local Gradio queue health and forecast passed. YOLO CPU weights loaded. Synthetic metrics, polygon, recommendation, mock queue/quota and staleness tests passed. Admin analytics, camera controls and CSV implemented.
+8,640 synthetic zone-hour rows, 6,912 training and 1,728 chronological holdout rows. MAE 4.0732 percentage points, RMSE 5.2706 percentage points, R² 0.9747. These values describe simulated data only.
+
+## Remaining verification and limitations
+
+- No physical webcam, campus feed or real parking ground truth was available. Disconnection was tested through stale readings, not by unplugging a device. Production settings were left in simulation. Admin operations were tested via API, not every admin browser interaction.
+- Confirm account quota headroom in the dashboards before a sustained demonstration. GPU allocation, latency and CPU fallback speed vary. No sustained load or exhaustion test was performed.
+- The public Space and self-declared campus roles are appropriate for demonstration media only. See the [operator guide](documentation/operations.md) for limits and the [walkthrough](documentation/walkthrough.md) for usage.
