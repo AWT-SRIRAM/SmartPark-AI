@@ -1,7 +1,7 @@
-INSERT OR IGNORE INTO parking_zones VALUES ('A','Library',90,40),('B','Engineering',210,100),('C','Sports Centre',70,180);
+INSERT OR IGNORE INTO parking_zones(id,name,x,y) VALUES ('A','Library',90,40),('B','Engineering',210,100),('C','Sports Centre',70,180);
 INSERT OR IGNORE INTO cameras(zone,name,source) SELECT id,name||' camera','webcam' FROM parking_zones;
 WITH RECURSIVE nums(i) AS (VALUES(0) UNION ALL SELECT i+1 FROM nums WHERE i<23),
-grid AS (SELECT id zone,i,0.02+(i%8)*0.12 x,0.05+(i/8)*0.32 y FROM parking_zones, nums)
+grid AS (SELECT id zone,i,0.02+(i%8)*0.12 x,0.05+(i/8)*0.32 y FROM parking_zones, nums WHERE id IN ('A','B','C'))
 INSERT OR IGNORE INTO parking_slots(id,zone,vehicle,restricted,polygon)
  SELECT zone||printf('%02d',i+1),zone,iif(i>=16,'two','four'),i=7,
  json_array(json_array(x,y),json_array(x+.1,y),json_array(x+.1,y+.23),json_array(x,y+.23)) FROM grid;

@@ -36,6 +36,9 @@ export default function Detection({
       show("data:image/jpeg;base64," + r.annotated);
       msg(
         r.device +
+          (r.zone_count === undefined
+            ? ""
+            : " · " + r.zone_count + " in region") +
           " · " +
           r.counts.occupied +
           " occupied · " +

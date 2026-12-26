@@ -23,6 +23,8 @@ import {
   type Zone,
   type Slot,
 } from "./services/parking";
+import { housekeep } from "./services/identity";
+import campus, { board, agent } from "./routes/campus";
 import inference from "./routes/inference";
 import management from "./routes/admin";
 
@@ -36,6 +38,16 @@ app.use("*", async (c, next) => {
   })(c, next);
 });
 app.onError((e, c) => {
+  if (/campus:/.test(e.message))
+    return c.json(
+      {
+        error: {
+          code: 409,
+          message: e.message.split("campus:")[1].split(":")[0].trim(),
+        },
+      },
+      409,
+    );
   const status =
     e instanceof HTTPException
       ? e.status
@@ -74,21 +86,28 @@ const profile = z.object({
 });
 app.post("/auth/register", limit, async (c) => {
   const b = credentials
-    .extend({ ...profile.shape, role: z.enum(["student", "faculty"]) })
+    .extend({ ...profile.shape, role: z.enum(["student", "faculty", "guest"]) })
     .strict()
     .parse(await c.req.json());
   const user = await c.env.DB.prepare(
-    "INSERT INTO users(name,email,password_hash,role,vehicle) VALUES(?,?,?,?,?) RETURNING " +
+    "INSERT INTO users(name,email,password_hash,role,vehicle,campus_role) VALUES(?,?,?,?,?,?) RETURNING " +
       fields,
   )
-    .bind(b.name, b.email, await password(b.password), b.role, b.vehicle)
+    .bind(
+      b.name,
+      b.email,
+      await password(b.password),
+      b.role === "guest" ? "student" : b.role,
+      b.vehicle,
+      b.role === "guest" ? "guest" : null,
+    )
     .first<User>();
   return c.json({ user, token: await token(user!, c.env.JWT_SECRET) }, 201);
 });
 app.post("/auth/login", limit, async (c) => {
   const b = credentials.parse(await c.req.json());
   const row = await c.env.DB.prepare(
-    "SELECT * FROM users WHERE email=? AND active=1",
+    "SELECT " + fields + ",password_hash FROM users WHERE email=? AND active=1",
   )
     .bind(b.email)
     .first<User & { password_hash: string }>();
@@ -105,7 +124,10 @@ app.post("/auth/login", limit, async (c) => {
   const { password_hash, ...user } = row;
   return c.json({ user, token: await token(user, c.env.JWT_SECRET) });
 });
+app.get("/entrance", board);
+app.post("/agent", agent);
 app.use("/api/*", auth);
+app.route("/api/campus", campus);
 app.get("/api/me", (c) => c.json(c.get("user")));
 app.patch("/api/me", async (c) => {
   const b = profile.parse(await c.req.json());
@@ -149,7 +171,7 @@ app.get("/api/:resource", async (c) => {
     .object({
       zone: z.string().max(12).default(""),
       vehicle: z.enum(["two", "four", ""]).default(""),
-      entrance: z.enum(["north", "west", "east"]).default("north"),
+      entrance: z.string().max(18).default("north"),
     })
     .parse(c.req.query());
   const db = c.env.DB;
@@ -159,14 +181,17 @@ app.get("/api/:resource", async (c) => {
   await simulate(db, cfg);
   const t = now(),
     ttl = cfg.mode === "simulation" ? 90 : Math.max(90, cfg.interval * 3);
-  const [zs, ss, cc] = await db.batch([
+  const [zs, ss, cc, gates] = await db.batch([
     db.prepare("SELECT * FROM parking_zones ORDER BY id"),
-    db.prepare("SELECT * FROM parking_slots ORDER BY id"),
+    db.prepare(
+      "SELECT s.*,exists(SELECT 1 FROM open_bookings b WHERE b.slot=s.id AND b.start<=unixepoch()) reserved FROM parking_slots s ORDER BY id",
+    ),
     db
       .prepare(
         "SELECT count(*) n FROM cameras WHERE enabled=1 AND source=? AND last_seen>=?",
       )
       .bind(cfg.mode, t - ttl),
+    db.prepare("SELECT * FROM entrances"),
   ]);
   const zones = zs.results as unknown as Zone[];
   const all = (ss.results as unknown as Slot[]).map((s) => fresh(s, t, ttl));
@@ -178,10 +203,20 @@ app.get("/api/:resource", async (c) => {
     slots,
     summary: summary(slots),
     recommendation: recommend(
-      slots,
+      slots.filter(
+        (s) =>
+          !(s as any).reserved &&
+          zones.some(
+            (z: any) =>
+              z.id === s.zone &&
+              !z.emergency &&
+              ["all", c.get("user").role].includes(z.audience),
+          ),
+      ),
       zones,
       vehicle || c.get("user").vehicle,
       entrance,
+      (gates.results as any[]).find((g) => g.id === entrance),
     ),
   };
   return c.json(
@@ -191,6 +226,8 @@ app.get("/api/:resource", async (c) => {
           cameras: (cc.results[0] as { n: number }).n,
           mode: cfg.mode,
           interval: cfg.interval,
+          gates: gates.results,
+          poll: (cfg as any).poll,
           ts: t,
         }
       : data[resource],
@@ -198,4 +235,9 @@ app.get("/api/:resource", async (c) => {
 });
 app.use("/api/admin/*", admin);
 app.route("/api/admin", management);
-export default app;
+export default {
+  fetch: app.fetch,
+  async scheduled(_event: ScheduledController, env: Env["Bindings"]) {
+    await housekeep(env.DB);
+  },
+};

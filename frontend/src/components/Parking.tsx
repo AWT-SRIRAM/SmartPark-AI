@@ -57,7 +57,7 @@ export function Trend({ history }: { history: Sample[] }) {
     </Suspense>
   );
 }
-export function Lot({ data }: { data: Data }) {
+export function Lot({ data, admin }: { data: Data; admin: boolean }) {
   const [selected, pick] = useState("");
   const current = data.slots.find((s) => s.id === selected);
   const rec = data.recommendation;
@@ -67,16 +67,31 @@ export function Lot({ data }: { data: Data }) {
         <div className="flex flex-wrap justify-between gap-2">
           <h2>Parking map</h2>
           <div className="legend">
-            {["available", "occupied", "restricted", "unknown"].map((s) => (
-              <span key={s}>
-                <i className={s} />
-                {s}
-              </span>
-            ))}
+            {["available", "occupied", "reserved", "restricted", "unknown"].map(
+              (s) => (
+                <span key={s}>
+                  <i className={s} />
+                  {s}
+                </span>
+              ),
+            )}
           </div>
         </div>
         {data.zones.map((z) => {
           const slots = data.slots.filter((s) => s.zone === z.id);
+          if (z.capacity)
+            return (
+              <div className="notice mt-4" key={z.id}>
+                {z.name} ·{" "}
+                {z.emergency
+                  ? "Emergency access"
+                  : !z.seen ||
+                      data.ts - z.seen > Math.max(90, data.interval * 3)
+                    ? "Unknown"
+                    : z.measured + " detected / " + z.capacity + " places"}{" "}
+                · {z.audience}
+              </div>
+            );
           if (!slots.length) return null;
           return (
             <div key={z.id} className="zone">
@@ -85,7 +100,10 @@ export function Lot({ data }: { data: Data }) {
                 <small className="ml-auto">
                   {
                     slots.filter(
-                      (s) => !s.restricted && s.status === "available",
+                      (s) =>
+                        !s.restricted &&
+                        !s.reserved &&
+                        s.status === "available",
                     ).length
                   }{" "}
                   free
@@ -121,7 +139,11 @@ export function Lot({ data }: { data: Data }) {
                             onClick={() => pick(s.id)}
                             className={
                               "bay " +
-                              (s.restricted ? "restricted" : s.status) +
+                              (s.restricted
+                                ? "restricted"
+                                : s.reserved && s.status === "available"
+                                  ? "reserved"
+                                  : s.status) +
                               (rec?.id === s.id ? " best" : "")
                             }
                           >
@@ -141,8 +163,18 @@ export function Lot({ data }: { data: Data }) {
         {current && (
           <p className="mt-3" role="status">
             {current.id} · {current.vehicle}-wheeler ·{" "}
-            {current.restricted ? "Restricted · " : ""}
+            {current.restricted
+              ? "Restricted · "
+              : current.reserved
+                ? "Reserved · physical state "
+                : ""}
             {current.stale ? "Stale or unseen" : current.status}
+            {admin && (
+              <a href={"#/bookings?bay=" + encodeURIComponent(current.id)}>
+                {" "}
+                · View assignments
+              </a>
+            )}
           </p>
         )}
       </section>

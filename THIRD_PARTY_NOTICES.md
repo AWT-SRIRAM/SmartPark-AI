@@ -8,3 +8,5 @@
 - [jonagotthardt/d1-auth-example](https://github.com/jonagotthardt/d1-auth-example/tree/1c42d7400ffa5e7385f36c1ff459b5a0de6732e4) at 1c42d7400ffa5e7385f36c1ff459b5a0de6732e4 — MIT
 
 No code, assets or sample data from these reference checkouts were vendored. The existing Ultralytics dependency remains under its own terms. Preserve its copyright, source access and licence. The MIT D1 example credits Gabriel Massadas (2023), retain its complete MIT notice if ever copying it. See REPOSITORY_ANALYSIS.md and installed package notices.
+
+The QR reader uses jsQR under Apache-2.0 and QR generation uses qrcode.react under ISC with bundled notices. See [distributed notices](frontend/public/qr-notices.txt). ByteTrack runs via the existing Ultralytics package. Its assignment dependency lap 0.5.12 includes its own licence in the Python distribution.

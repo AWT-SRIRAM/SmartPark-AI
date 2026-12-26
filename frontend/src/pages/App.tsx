@@ -27,12 +27,22 @@ import { useFeed, type User, type Zone } from "../hooks/useFeed";
 import { Campus } from "../components/Campus";
 import { Lot, Suggestion, Trend } from "../components/Parking";
 import Admin from "./Admin";
+import { Portal, Entrance } from "./CampusPortal";
+import Operations from "./Operations";
+import {
+  BadgeCheck,
+  Ticket,
+  ScanLine,
+  ShieldCheck,
+  CalendarDays,
+  Monitor,
+} from "lucide-react";
 
 function Brand() {
   return (
     <div className="brand">
       <ParkingSquare size={33} />
-      SmartPark <span>AI</span>
+      PSGCAS <span>Park</span>
     </div>
   );
 }
@@ -62,6 +72,7 @@ function Login({ login }: { login: (u: User) => void }) {
       );
       sessionStorage.token = data.token;
       login(data.user);
+      if (register) location.hash = "/verify";
     } catch (e) {
       err((e as Error).message);
     } finally {
@@ -73,7 +84,7 @@ function Login({ login }: { login: (u: User) => void }) {
       <article>
         <Brand />
         <div className="intro">
-          <div className="kicker">CAMPUS PARKING</div>
+          <div className="kicker">PSGCAS SMARTPARK AI · CAMPUS DEMO</div>
           <h1>
             Find a space.
             <br />
@@ -88,7 +99,7 @@ function Login({ login }: { login: (u: User) => void }) {
           <h1>{register ? "Create account" : "Welcome back"}</h1>
           <p>
             {register
-              ? "Join SmartPark with your campus email."
+              ? "PSGCAS demo · Use fictional details. Complete verification after signup."
               : "Sign in to see campus availability."}
           </p>
           {register && (
@@ -126,6 +137,7 @@ function Login({ login }: { login: (u: User) => void }) {
                 <select name="role">
                   <option value="student">Student</option>
                   <option value="faculty">Faculty</option>
+                  <option value="guest">Guest</option>
                 </select>
               </label>
               <Vehicle value="four" />
@@ -149,6 +161,9 @@ function Login({ login }: { login: (u: User) => void }) {
               {register ? "Sign in" : "Create account"}
             </button>
           </p>
+          <Link className="textlink text-center" to="/entrance">
+            View entrance display
+          </Link>
         </form>
       </div>
     </main>
@@ -279,21 +294,54 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast]);
   const admin = path === "/admin" && user?.role === "admin";
+  const staff = user?.role === "admin" || user?.role === "security";
+  const campus = [
+    "/operations",
+    "/bookings",
+    "/verify",
+    "/reviews",
+    "/reserve",
+  ].includes(path);
   const { state, error } = useFeed(
-    user
+    user && path !== "/entrance"
       ? new URLSearchParams({
-          zone: admin ? "" : zone,
-          vehicle: admin ? "" : vehicle,
+          zone: admin || campus ? "" : zone,
+          vehicle: admin || campus ? "" : vehicle,
           entrance,
         }).toString()
       : "",
     version,
   );
+  if (path === "/entrance") return <Entrance />;
   if (loading) return <div className="loader">Opening SmartPark…</div>;
   if (!user) return <Login login={login} />;
   const nav = [
     ["/", "Overview", LayoutGrid],
     ["/map", "Parking map", Map],
+    ...(!staff
+      ? ([
+          ["/verify", "Verification", BadgeCheck],
+          ["/reserve", "Reserve parking", CalendarDays],
+        ] as const)
+      : []),
+    [
+      "/bookings",
+      staff ? "Gate & bookings" : "My bookings",
+      staff ? ScanLine : Ticket,
+    ],
+    ...(staff
+      ? ([
+          [
+            "/operations",
+            user.role === "admin" ? "Campus controls" : "Security desk",
+            ShieldCheck,
+          ],
+        ] as const)
+      : []),
+    ...(user.role === "admin"
+      ? ([["/reviews", "Identity review", BadgeCheck]] as const)
+      : []),
+    ["/entrance", "Entrance display", Monitor],
     ["/forecast", "Demand forecast", ChartSpline],
     ["/history", "History", History],
     ["/notifications", "Notifications", Bell],
@@ -342,7 +390,7 @@ export default function App() {
           >
             {menu ? <X /> : <Menu />}
           </button>
-          <b>Campus parking</b>
+          <b>PSGCAS SmartPark AI</b>
           <div className="grow" />
           <button aria-label="Change theme" onClick={() => theme(!dark)}>
             {dark ? <Sun /> : <Moon />}
@@ -387,6 +435,20 @@ export default function App() {
               </button>
             </div>
           </div>
+          {path === "/" && (
+            <div className="notice pagehead">
+              <span>
+                PSG College of Arts & Science ·{" "}
+                {user.role === "security" ? "Security officer" : user.role} demo
+              </span>
+              <Link
+                className="textlink"
+                to={staff ? "/operations" : "/bookings"}
+              >
+                {staff ? "Open monitoring" : "My bookings"} →
+              </Link>
+            </div>
+          )}
           {path === "/profile" ? (
             <form
               className="panel stack max-w-md"
@@ -431,6 +493,21 @@ export default function App() {
             </div>
           ) : !data || !s ? (
             <p>Loading availability…</p>
+          ) : path === "/operations" && staff ? (
+            <Operations
+              data={data}
+              msg={msg}
+              refresh={refresh}
+              admin={user.role === "admin"}
+            />
+          ) : campus && nav.some((n) => n[0] === path) ? (
+            <Portal
+              page={path}
+              user={user}
+              data={data}
+              msg={msg}
+              refresh={refresh}
+            />
           ) : admin ? (
             <Admin data={data} refresh={refresh} msg={msg} />
           ) : (
@@ -465,9 +542,11 @@ export default function App() {
                         value={entrance}
                         onChange={(e) => E(e.target.value)}
                       >
-                        <option value="north">North gate</option>
-                        <option value="east">East gate</option>
-                        <option value="west">West gate</option>
+                        {data.gates.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            {g.name}
+                          </option>
+                        ))}
                       </select>
                     </>
                   )}
@@ -521,8 +600,13 @@ export default function App() {
                     <div className="stats">
                       {(
                         [
-                          [Grid2x2, "Total spaces", s.total, "blue"],
-                          [CheckCircle2, "Available", s.available, "green"],
+                          [Grid2x2, "Marked bays", s.total, "blue"],
+                          [
+                            CheckCircle2,
+                            "Free · " + s.reserved + " held",
+                            s.available,
+                            "green",
+                          ],
                           [Car, "Occupied", s.occupied, "red"],
                           [CircleHelp, "Unknown", s.unknown, "gray"],
                         ] as const
@@ -540,7 +624,7 @@ export default function App() {
                     </div>
                   )}
                   <div className="columns">
-                    <Lot data={data} />
+                    <Lot data={data} admin={user.role === "admin"} />
                     <div className="stack">
                       <Suggestion data={data} />
                       <section className="panel stack">

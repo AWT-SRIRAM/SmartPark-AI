@@ -644,7 +644,8 @@ th {
   .formwrap form {
     gap: 15px;
   }
-  .login input:not([type=checkbox]), .login select {
+  .login input:not([type="checkbox"]),
+  .login select {
     font-size: 16px;
   }
 }
@@ -654,5 +655,85 @@ th {
   }
   .login article > svg {
     width: 36%;
+  }
+}
+.campus-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.campus-grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.notice {
+  padding: 16px 20px;
+  border-radius: 12px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--blue) 9%, var(--paper));
+  border: 1px solid var(--line);
+}
+.entrance {
+  max-width: 1250px;
+  margin: auto;
+  padding: clamp(18px, 5vw, 72px);
+}
+.bigcount {
+  display: block;
+  font-size: clamp(26px, 4vw, 48px);
+  color: var(--blue);
+  letter-spacing: -1px;
+}
+.profile-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 12px;
+}
+.profile-card dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.profile-card dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.qr {
+  max-width: 100%;
+  height: auto;
+  align-self: center;
+}
+.reserved {
+  background: #ffeb9b;
+  color: #744208;
+}
+.restricted {
+  background: #dcd6fd;
+  color: #4b3096;
+}
+.bay[aria-pressed="true"] {
+  outline-color: #7dbeff;
+}
+aside a,
+aside button {
+  padding: 10px 12px;
+}
+aside .brand {
+  margin-bottom: 16px;
+}
+@media (max-width: 480px) {
+  .workspace > header {
+    font-size: 13px;
+    gap: 11px;
+  }
+  .formwrap form,
+  .formwrap {
+    min-width: 0;
+  }
+  .formwrap select {
+    width: 100%;
+  }
+  .profile-card {
+    grid-template-columns: 1fr;
   }
 }

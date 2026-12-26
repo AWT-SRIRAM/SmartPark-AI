@@ -1,4 +1,6 @@
-# SmartPark AI
+# PSGCAS SmartPark AI
+
+The [campus preview guide](documentation/campus.md) covers five roles, verification, reservations, signed passes, campus configuration, security operations and the [pilot evaluation](documentation/pilot.md). The public links below point to the existing deployment. The upgrade requires release approval.
 
 [Open the campus dashboard](https://awt-sriram.github.io/SmartPark-AI/) · [Worker health](https://smartpark-ai-api.smartpark-backend.workers.dev/health) · [AI Space](https://huggingface.co/spaces/sriii77/Smartpark)
 

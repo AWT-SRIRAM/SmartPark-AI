@@ -44,3 +44,13 @@ The prototype is deployed on [GitHub Pages](https://awt-sriram.github.io/SmartPa
 
 ## PSGCAS upgrade
 Phase 1 audited the baseline and six pinned sources. Local backup created. See FEATURE_GAP_ANALYSIS.md, REPOSITORY_ANALYSIS.md, THIRD_PARTY_NOTICES.md and IMPLEMENTATION_PLAN.md. Real document uploads disabled pending private storage and permission.
+Phases 2–6 backend preview — corrected nullable role migration, preserved seed compatibility and tested five-role access, privacy, review, same-slot concurrency, signed passes, cancellation and occupancy-confirmed release via node tests/campus.mjs. Production untouched.
+Phase 7 — role navigation, two-step registration, pass display and scanner, reviews, security operations, entrance display and survey controls type-check locally.
+
+### Campus preview verification
+
+- Phase 8 added normalized region counts and clip-scoped ByteTrack. Local CPU Gradio processed JPEG and short MP4 media. Region, tracking and polygon tests passed. The Worker accepted a scoped camera key, rejected a cross-zone request and a revoked key, and treated a failed unmarked camera as unknown.
+- Phase 9 added survey, hours, entrances, access policies, reports and a pilot template. The evaluator passed a synthetic fixture. No campus ground truth exists. See documentation/pilot.md.
+- Phase 10 passed seven Node tests, Python schema and vision tests, the production Vite build, Worker type check and Wrangler dry run. Local preview API, admin and campus suites passed, including faculty, student, guest and both staff roles, concurrent bookings, QR expiry, occupied-at-entry rejection, replay, assignment privacy and checkout. SQLite preserved legacy users and tested unmarked capacity, stale counts and expiry. npm audit --omit=dev reported zero vulnerabilities. The browser showed sign-in, registration and the entrance board at the Pages base path.
+- Mocked tests cover queue and quota errors. No real GPU exhaustion, physical gate scan or campus camera test was performed. Existing live services were checked read-only. Pages returned 200 with the expected asset prefix, Worker health returned ok and the Space API reported RUNNING. No upgraded hosted preview, production migration, merge or deployment has been performed.
+- Pending approval for publishing and any production changes. Private R2 access remains unconfirmed. Real identity collection is disabled. See documentation/campus.md for local usage and release sequencing.

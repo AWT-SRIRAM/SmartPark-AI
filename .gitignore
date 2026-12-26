@@ -20,6 +20,6 @@ coverage/
 .DS_Store
 Thumbs.db
 
-ai_engine/Ultralytics/
+Ultralytics/
 .gradio/
 *.local.json

@@ -12,6 +12,7 @@ export type Slot = {
   zone: string;
   vehicle: string;
   restricted: number;
+  reserved?: number;
   polygon: string;
   status: string;
   updated: number | null;
@@ -38,10 +39,14 @@ export function summary(slots: Slot[]) {
     available = count("available"),
     unknown = count("unknown");
   const total = slots.length;
+  const reserved = slots.filter(
+    (s) => !s.restricted && s.reserved && s.status === "available",
+  ).length;
   return {
     total,
     occupied,
-    available,
+    available: available - reserved,
+    reserved,
     unknown,
     restricted: total - occupied - available - unknown,
     utilization:
@@ -55,9 +60,11 @@ export function recommend(
   zones: Zone[],
   vehicle: string,
   entrance: string,
+  gate?: { x: number; y: number },
 ) {
-  const [x, y] =
-    entrance === "north"
+  const [x, y] = gate
+    ? [gate.x, gate.y]
+    : entrance === "north"
       ? [150, 0]
       : entrance === "east"
         ? [300, 120]
@@ -106,6 +113,16 @@ export async function simulate(db: D1Database, cfg: Settings, force = false) {
     db
       .prepare(
         "INSERT OR IGNORE INTO violations(slot,ts,mode) SELECT id,?,'simulation' FROM parking_slots WHERE restricted=1 AND status='occupied' AND updated=?",
+      )
+      .bind(t, t),
+    db
+      .prepare(
+        "UPDATE parking_zones SET measured=round(capacity*min(100,max(0,?+random()%6))/100.0),seen=? WHERE capacity>0 AND (SELECT mode FROM system_settings)='simulation'",
+      )
+      .bind(cfg.demand, t),
+    db
+      .prepare(
+        "INSERT INTO parking_history(zone,ts,available,occupied,unknown,mode) SELECT id,?,capacity-measured,measured,0,'simulation' FROM parking_zones WHERE capacity>0 AND seen=?",
       )
       .bind(t, t),
     db

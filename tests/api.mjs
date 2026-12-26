@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-const base = "http://127.0.0.1:8787";
+const base = process.argv.includes("--preview")
+  ? "http://127.0.0.1:8790"
+  : "http://127.0.0.1:8787";
 let token = "";
 async function call(route, expected, data) {
   const res = await fetch(base + route, {

@@ -7,20 +7,23 @@ export type User = {
   email: string;
   name: string;
   vehicle: string;
-  role: "admin" | "student" | "faculty";
+  role: "admin" | "student" | "faculty" | "guest" | "security";
   active: number;
 };
 export type Env = {
   Bindings: {
     DB: D1Database;
     JWT_SECRET: string;
+    PROFILE_KEY: string;
+    PASS_SECRET: string;
     HF_SPACE_URL: string;
     HF_TOKEN?: string;
     ALLOWED_ORIGINS: string;
   };
   Variables: { user: User };
 };
-export const fields = "id,email,name,role,vehicle,active";
+export const fields =
+  "id,email,name,coalesce(campus_role,role) role,vehicle,active";
 export const fail = (
   status: 400 | 401 | 403 | 404 | 409 | 422 | 429 | 502 | 503,
   message: string,

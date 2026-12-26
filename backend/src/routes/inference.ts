@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { bodyLimit } from "hono/body-limit";
 import { admin, limit, fail, type Env } from "../middleware/auth";
@@ -34,19 +34,29 @@ app.post("/predict", limit, async (c) => {
     .prepare("SELECT * FROM system_settings")
     .first<Settings>())!;
   await simulate(db, cfg);
-  const stats = await db
+  const area = await db
     .prepare(
-      "SELECT count(*) n,sum(status='occupied') used,sum(status!='unknown') known FROM parking_slots WHERE zone=? AND restricted=0 AND updated>=?",
+      "SELECT capacity n,capacity known,min(capacity,measured) used FROM parking_zones WHERE id=? AND capacity>0 AND measured IS NOT NULL AND seen>=?",
     )
     .bind(b.zone, now() - Math.max(90, cfg.interval * 3))
     .first<{ n: number; known: number; used: number }>();
+  const stats =
+    area ??
+    (await db
+      .prepare(
+        "SELECT count(*) n,sum(status='occupied') used,sum(status!='unknown') known FROM parking_slots WHERE zone=? AND restricted=0 AND updated>=?",
+      )
+      .bind(b.zone, now() - Math.max(90, cfg.interval * 3))
+      .first<{ n: number; known: number; used: number }>());
   if (!stats?.known) return fail(422, "No recent readings in this zone");
-  const capacity = await db
-    .prepare(
-      "SELECT count(*) n FROM parking_slots WHERE zone=? AND restricted=0",
-    )
-    .bind(b.zone)
-    .first<number>("n");
+  const capacity =
+    area?.n ??
+    (await db
+      .prepare(
+        "SELECT count(*) n FROM parking_slots WHERE zone=? AND restricted=0",
+      )
+      .bind(b.zone)
+      .first<number>("n"));
   const date = new Date((b.target + 19800) * 1000),
     weekday = (date.getUTCDay() + 6) % 7;
   const features = [
@@ -84,7 +94,10 @@ app.post("/predict", limit, async (c) => {
     model,
   });
 });
-app.post("/admin/detect", admin, bodyLimit({ maxSize: 8500000 }), async (c) => {
+app.post("/admin/detect", admin, bodyLimit({ maxSize: 8500000 }), (c) =>
+  runDetection(c),
+);
+export async function runDetection(c: Context<Env>, agentZone?: string) {
   const b = z
     .discriminatedUnion("mode", [
       z.object({
@@ -119,6 +132,13 @@ app.post("/admin/detect", admin, bodyLimit({ maxSize: 8500000 }), async (c) => {
     .parse(await c.req.json());
   const db = c.env.DB,
     t = now();
+  if (agentZone && (b.zone !== agentZone || b.mode !== "webcam"))
+    return fail(403, "Camera scope mismatch");
+  const zoneInfo = await db
+    .prepare("SELECT capacity,region,emergency FROM parking_zones WHERE id=?")
+    .bind(b.zone)
+    .first<{ capacity: number; region: string; emergency: number }>();
+  if (!zoneInfo) return fail(404, "Unknown zone");
   const camera = await db
     .prepare("SELECT id FROM cameras WHERE zone=? AND source=? AND enabled=1")
     .bind(b.zone, b.mode)
@@ -131,8 +151,8 @@ app.post("/admin/detect", admin, bodyLimit({ maxSize: 8500000 }), async (c) => {
       .bind(b.zone)
       .all<Slot>()
   ).results;
-  if (!slots.length || slots.length > 90)
-    return fail(422, "Use 1?90 slots per camera");
+  if ((!slots.length && !zoneInfo.capacity) || slots.length > 90)
+    return fail(422, "Use 1-90 slots per camera");
   const cfg = await db
     .prepare(
       "UPDATE system_settings SET lease=? WHERE lease<? AND mode=? RETURNING *",
@@ -144,6 +164,8 @@ app.post("/admin/detect", admin, bodyLimit({ maxSize: 8500000 }), async (c) => {
   try {
     const payload = {
       ...b,
+      two_only: !!zoneInfo.capacity && !zoneInfo.emergency,
+      region: JSON.parse(zoneInfo.region),
       threshold: cfg.threshold,
       slots: slots.map((s) => ({ id: s.id, polygon: JSON.parse(s.polygon) })),
     };
@@ -163,7 +185,37 @@ app.post("/admin/detect", admin, bodyLimit({ maxSize: 8500000 }), async (c) => {
       .first();
     if (ts > t + 89 || !current)
       return fail(409, "Configuration changed. Retry detection.");
+    const count = result.zone_count;
+    if (zoneInfo.capacity && count === undefined)
+      return fail(502, "AI count unavailable");
     await db.batch([
+      ...(zoneInfo.capacity
+        ? [
+            db
+              .prepare("UPDATE parking_zones SET measured=?,seen=? WHERE id=?")
+              .bind(count!, ts, b.zone),
+            db
+              .prepare(
+                "INSERT INTO parking_history(zone,ts,available,occupied,unknown,mode) VALUES(?,?,?,?,0,?)",
+              )
+              .bind(
+                b.zone,
+                ts,
+                Math.max(0, zoneInfo.capacity - count!),
+                count!,
+                b.mode,
+              ),
+          ]
+        : []),
+      ...(zoneInfo.emergency && count
+        ? [
+            db
+              .prepare(
+                "INSERT INTO incidents(zone,reason) SELECT ?,'Emergency obstruction' WHERE NOT EXISTS(SELECT 1 FROM incidents WHERE zone=? AND resolved IS NULL AND reason='Emergency obstruction')",
+              )
+              .bind(b.zone, b.zone),
+          ]
+        : []),
       ...result.slots.map((r) =>
         db
           .prepare(
@@ -202,5 +254,5 @@ app.post("/admin/detect", admin, bodyLimit({ maxSize: 8500000 }), async (c) => {
       .bind(t + 90)
       .run();
   }
-});
+}
 export default app;

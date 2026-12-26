@@ -8,3 +8,7 @@
 - Label simulation and synthetic data. Never present stale readings as available or recommendations as reservations. Do not collect faces for recognition or license plates.
 - Separate local, mocked and deployed test results. Never invent credentials, URLs, metrics or quota information.
 - Ask before destructive actions, paid resource creation or changes to existing deployments.
+
+- Keep the campus upgrade on a feature branch until explicit merge and production approval. Never seed production. Use the isolated preview database for write tests.
+- Public roles are student, faculty and guest. Provision security and admin privately. Accept only fictional identity references. No real document collection. Profile keys and gate signing keys are independent Worker secrets.
+- Keep current assignments tied to an approved profile revision. Never derive a driver identity from camera output. Preserve transactional gate and booking guards and unknown readings on stale feeds.

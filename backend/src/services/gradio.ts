@@ -50,6 +50,7 @@ export async function gradio(
   }
 }
 export const result = z.object({
+  zone_count: z.number().int().min(0).max(5000).optional(),
   timestamp: z.number().int(),
   device: z.enum(["CPU", "ZeroGPU"]),
   annotated: z

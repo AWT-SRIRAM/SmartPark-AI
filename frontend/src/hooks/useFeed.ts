@@ -8,18 +8,33 @@ export type User = {
   vehicle: string;
   active: number;
 };
-export type Zone = { id: string; name: string; x: number; y: number };
+export type Zone = {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  audience: string;
+  capacity: number;
+  emergency: number;
+  surveyed: number;
+  region: string;
+  measured: number | null;
+  seen: number | null;
+};
 export type Slot = {
   id: string;
   zone: string;
   status: string;
   restricted: number;
+  reserved: number;
   vehicle: string;
   stale: boolean;
   polygon: number[][];
 };
 export type Data = {
   zones: Zone[];
+  gates: { id: string; name: string; x: number; y: number }[];
+  poll: number;
   slots: Slot[];
   mode: string;
   cameras: number;
@@ -30,6 +45,7 @@ export type Data = {
     occupied: number;
     available: number;
     restricted: number;
+    reserved: number;
     unknown: number;
     utilization: number | null;
   };
@@ -53,6 +69,7 @@ export function useFeed(path: string, version: number) {
   useEffect(() => {
     let stopped = false,
       timer: number;
+    let interval = 15000;
     async function read() {
       try {
         const [parking, hist] = await Promise.all([
@@ -60,13 +77,14 @@ export function useFeed(path: string, version: number) {
           api.get("/api/history?" + path),
         ]);
         if (!stopped) {
+          interval = (parking.data.poll || 15) * 1000;
           set({ data: parking.data, history: hist.data, path });
           err(false);
         }
       } catch {
         if (!stopped) err(true);
       } finally {
-        if (!stopped) timer = window.setTimeout(read, 15000);
+        if (!stopped) timer = window.setTimeout(read, interval);
       }
     }
     if (path) read();

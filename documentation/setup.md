@@ -2,6 +2,8 @@
 
 Run PowerShell in the SmartPark workspace. The tested workstation has Node 24, npm 11, Git and Python 3.12. Local development is independent of other projects.
 
+See [campus preview and release order](campus.md). For existing local installations add missing PROFILE_KEY and PASS_SECRET entries privately to backend/.dev.vars. Generate each independently with 32 random bytes encoded as base64. Never replace an existing PROFILE_KEY without a data migration. Set both using Wrangler secrets on an approved production rollout. Keep JWT_SECRET unchanged for existing deployments.
+
 ## Run locally
 
 ```powershell
@@ -11,7 +13,7 @@ Set-Location backend
 npx wrangler d1 migrations apply smartpark-campus --local
 npx wrangler d1 execute smartpark-campus --local --file seeds/demo.sql
 if (!(Test-Path .dev.vars)) {
-  node -e "require('fs').writeFileSync('.dev.vars','ALLOWED_ORIGINS=http://localhost:5173\nJWT_SECRET='+require('crypto').randomBytes(48).toString('hex')+'\nHF_SPACE_URL=http://127.0.0.1:7864',{flag:'wx'})"
+  node -e "require('fs').writeFileSync('.dev.vars','ALLOWED_ORIGINS=http://localhost:5173\nJWT_SECRET='+require('crypto').randomBytes(48).toString('hex')+'\nPROFILE_KEY='+require('crypto').randomBytes(32).toString('base64')+'\nPASS_SECRET='+require('crypto').randomBytes(32).toString('base64')+'\nHF_SPACE_URL=http://127.0.0.1:7864',{flag:'wx'})"
 }
 node provision.mjs --local
 Set-Location ..
@@ -50,7 +52,7 @@ npx wrangler d1 migrations apply smartpark-campus --remote
 # Only on an empty demo database
 npx wrangler d1 execute smartpark-campus --remote --file seeds/demo.sql
 # Generate once for a new installation
-node -e "require('fs').writeFileSync('.env.deploy','JWT_SECRET='+require('crypto').randomBytes(48).toString('hex'),{flag:'wx'})"
+node -e "require('fs').writeFileSync('.env.deploy','JWT_SECRET='+require('crypto').randomBytes(48).toString('hex')+'\nPROFILE_KEY='+require('crypto').randomBytes(32).toString('base64')+'\nPASS_SECRET='+require('crypto').randomBytes(32).toString('base64'),{flag:'wx'})"
 npx wrangler deploy --secrets-file .env.deploy
 ```
 

@@ -7,7 +7,7 @@ const id = z.string().regex(/^[A-Z0-9-]{1,12}$/);
 const name = z.string().trim().min(2).max(50);
 const bit = z.number().int().min(0).max(1);
 const coord = z.number().min(0).max(1);
-const polygon = z
+export const polygon = z
   .array(z.tuple([coord, coord]))
   .min(3)
   .max(16)
@@ -78,7 +78,7 @@ app.post("/zones", async (c) => {
     })
     .parse(await c.req.json());
   await c.env.DB.prepare(
-    "INSERT INTO parking_zones VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,x=excluded.x,y=excluded.y",
+    "INSERT INTO parking_zones(id,name,x,y) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,x=excluded.x,y=excluded.y",
   )
     .bind(b.id, b.name, b.x, b.y)
     .run();
@@ -165,6 +165,7 @@ app.post("/settings", async (c) => {
     db.prepare(
       "UPDATE parking_slots SET status='unknown',updated=NULL,confidence=NULL,detected=NULL",
     ),
+    db.prepare("UPDATE parking_zones SET measured=NULL,seen=NULL"),
     db.prepare("UPDATE cameras SET last_seen=NULL"),
     db
       .prepare("INSERT INTO notifications(message) VALUES(?)")

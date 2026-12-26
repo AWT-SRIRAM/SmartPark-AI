@@ -1,9 +1,9 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
-export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/SmartPark-AI/' : '/',
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === "build" || isPreview ? "/SmartPark-AI/" : "/",
   plugins: [react(), tailwindcss()],
-  server: { port: 5173, strictPort: true }
-}))
+  server: { port: 5173, strictPort: true },
+}));
