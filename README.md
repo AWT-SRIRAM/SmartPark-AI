@@ -11,20 +11,34 @@
 
 **Smart campus parking in 3 words:** *Detect · Reserve · Predict*
 
-72 simulated bays across **Library**, **Engineering**, and **Sports Centre** (3 restricted) — with 5 campus roles, encrypted driver verification, signed QR gate passes, YOLOv8n detection, and 7-day demand forecasts.
+72 simulated bays across **Library**, **Engineering**, and **Sports Centre** (3 restricted) — built with 5 campus roles, encrypted verification, signed QR gate passes, YOLOv8n detection, and 7-day demand forecasts.
 
 </div>
 
 ---
 
-## ⚙️ How It Works
+## ⚡ Architecture & Live Flow
 
 <img src="documentation/smartpark-flow.svg" alt="SmartPark AI Data Flow" width="100%"/>
+
+## 🎫 Signed QR Pass & Entry Lifecycle
+
+<img src="documentation/smartpark-pass.svg" alt="SmartPark AI Signed QR Gate Pass and Entry Lifecycle" width="100%"/>
+
+## 📊 Campus Zones & Demand Forecast
+
+<img src="documentation/smartpark-metrics.svg" alt="SmartPark AI Zone Occupancy and Forecast Metrics" width="100%"/>
+
+> <sub>Values above represent the **synthetic holdout evaluation** (`1,728 / 8,640` rows) and illustrative simulation layout — no real campus camera observations have been collected yet.</sub>
+
+---
+
+## 👥 Roles at a Glance
 
 | Role | What they can do |
 | :--- | :--- |
 | **Public** | View live zone counts on the [entrance board](https://awt-sriram.github.io/SmartPark-AI/#/entrance) without signing in |
-| **Student / Faculty / Guest** | Submit verification, get nearest-gate bay recommendations, reserve slots & show signed QR passes |
+| **Student / Faculty / Guest** | Submit verification, get nearest-gate recommendations, reserve bays & show signed QR passes |
 | **Security** | Scan/verify QR passes at the gate, confirm parking, log mismatches & check out drivers |
 | **Admin** | Approve verifications, edit zones/polygons, run camera detection, resolve violations & export CSV |
 
@@ -44,7 +58,7 @@
 2. **Submit verification** (e.g. `DEMO-ID01`, `DEMO-CAR01`) and wait for admin approval before booking.
 3. **Explore** the schematic bay map, gate-based recommendations, **Demand forecast** (next 7 days), and **My bookings** QR pass.
 
-> Full step-by-step guide: [`documentation/walkthrough.md`](documentation/walkthrough.md) · Use separate browser profiles for driver vs staff roles.
+> Full guide: [`documentation/walkthrough.md`](documentation/walkthrough.md) · Use separate browser profiles for driver vs staff roles.
 
 </td>
 </tr>
@@ -89,7 +103,7 @@ ai_engine/.venv/Scripts/python.exe ai_engine/app.py
 </details>
 
 <details>
-<summary><b>📊 Architecture & Tech Stack</b></summary>
+<summary><b>🛠️ Full Tech Stack</b></summary>
 
 | Layer | Stack | Notes |
 | :--- | :--- | :--- |
@@ -103,17 +117,6 @@ ai_engine/.venv/Scripts/python.exe ai_engine/app.py
 </details>
 
 <details>
-<summary><b>📈 Synthetic Model Evaluation</b></summary>
-
-| Split | Rows | MAE (pp) | RMSE (pp) | R² |
-| :--- | :---: | :---: | :---: | :---: |
-| Chronological Holdout (80/20) | 1,728 / 8,640 | `4.0732` | `5.2706` | `0.9747` |
-
-> ⚠️ **Synthetic data only.** No real campus ground-truth data has been collected yet — see [`documentation/pilot.md`](documentation/pilot.md).
-
-</details>
-
-<details>
 <summary><b>📁 Project Layout & Verification</b></summary>
 
 ```text
@@ -122,14 +125,14 @@ SmartPark-AI/
 ├── ai_engine/           # Gradio app, YOLOv8n detector, ByteTrack, RF training
 ├── backend/             # Hono Worker, D1 migrations (0001-0004), forest.json
 ├── camera_agent/        # OpenCV edge capture script
-├── documentation/       # Guides, SVGs, QR code & pilot CSV templates
+├── documentation/       # Guides, animated SVGs, QR code & pilot CSV templates
 ├── frontend/            # React 19 + Vite + Tailwind v4 SPA
 ├── tests/               # Node, SQLite, API, admin, campus & vision checks
 └── Start-Preview.ps1    # Local preview launcher
 ```
 
 ```powershell
-npm test && npm run build
+npm test; npm run build
 py -3.12 tests/schema.py
 ai_engine/.venv/Scripts/python.exe tests/vision.py
 ai_engine/.venv/Scripts/python.exe tests/counting.py
