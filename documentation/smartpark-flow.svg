@@ -1,69 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 185" width="100%" height="185" role="img" aria-label="SmartPark AI Architecture Flow">
-  <defs>
-    <linearGradient id="bgf" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0b1120"/>
-      <stop offset="100%" stop-color="#0f172a"/>
-    </linearGradient>
-    <filter id="dotGlow" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="100%" height="220" role="img" aria-label="SmartPark AI system architecture">
+  <rect width="960" height="220" rx="12" fill="#fafafa" stroke="#e4e4e7" stroke-width="1"/>
 
-  <rect width="1200" height="185" rx="16" fill="url(#bgf)" stroke="#1e293b" stroke-width="1.5"/>
+  <!-- Subtle column label -->
+  <text x="32" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a" letter-spacing="0.6">SYSTEM OVERVIEW</text>
 
-  <!-- Connecting lines -->
-  <line x1="250" y1="92" x2="328" y2="92" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
-  <line x1="560" y1="92" x2="638" y2="92" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
-  <line x1="870" y1="92" x2="948" y2="92" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+  <!-- Connector arrows -->
+  <g stroke="#a1a1aa" stroke-width="1.4" fill="none">
+    <line x1="214" y1="112" x2="254" y2="112"/>
+    <polyline points="248,107 254,112 248,117"/>
 
-  <!-- Animated data packets -->
-  <circle cy="92" r="5" fill="#38bdf8" filter="url(#dotGlow)">
-    <animate attributeName="cx" values="250;328" dur="1.6s" repeatCount="indefinite"/>
+    <line x1="454" y1="112" x2="494" y2="112"/>
+    <polyline points="488,107 494,112 488,117"/>
+
+    <line x1="694" y1="112" x2="734" y2="112"/>
+    <polyline points="728,107 734,112 728,117"/>
+  </g>
+
+  <!-- Subtle calm data dot -->
+  <circle cy="112" r="2.8" fill="#18181b" opacity="0.55">
+    <animate attributeName="cx" values="214;254;254" dur="2.8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0.65;0" dur="2.8s" repeatCount="indefinite"/>
   </circle>
-  <circle cy="92" r="5" fill="#fbbf24" filter="url(#dotGlow)">
-    <animate attributeName="cx" values="560;638" dur="1.6s" begin="0.4s" repeatCount="indefinite"/>
+  <circle cy="112" r="2.8" fill="#18181b" opacity="0.55">
+    <animate attributeName="cx" values="454;494;494" dur="2.8s" begin="0.9s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0.65;0" dur="2.8s" begin="0.9s" repeatCount="indefinite"/>
   </circle>
-  <circle cy="92" r="5" fill="#34d399" filter="url(#dotGlow)">
-    <animate attributeName="cx" values="870;948" dur="1.6s" begin="0.8s" repeatCount="indefinite"/>
+  <circle cy="112" r="2.8" fill="#18181b" opacity="0.55">
+    <animate attributeName="cx" values="694;734;734" dur="2.8s" begin="1.8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0.65;0" dur="2.8s" begin="1.8s" repeatCount="indefinite"/>
   </circle>
 
-  <!-- Step 1: Frontend -->
-  <g transform="translate(30, 32)">
-    <rect width="220" height="120" rx="12" fill="#0f2338" stroke="#38bdf8" stroke-width="1.6"/>
-    <text x="110" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#38bdf8">1 · FRONTEND</text>
-    <text x="110" y="64" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">React 19 + Vite</text>
-    <text x="110" y="88" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94a3b8">GitHub Pages · Hash SPA</text>
-    <text x="110" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#64748b">5 Roles + Entrance Board</text>
+  <!-- Box 1: Client -->
+  <g transform="translate(32, 60)">
+    <rect width="182" height="104" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1"/>
+    <text x="16" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#71717a">01 · CLIENT</text>
+    <text x="16" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#18181b">React 19 + Vite</text>
+    <text x="16" y="76" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="#52525b">GitHub Pages SPA</text>
+    <text x="16" y="92" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.5" fill="#71717a">Roles &amp; public board</text>
   </g>
 
-  <!-- Step 2: Worker + D1 -->
-  <g transform="translate(335, 32)">
-    <rect width="225" height="120" rx="12" fill="#231c0d" stroke="#fbbf24" stroke-width="1.6"/>
-    <text x="112.5" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#fbbf24">2 · API &amp; DATABASE</text>
-    <text x="112.5" y="64" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Workers + D1</text>
-    <text x="112.5" y="88" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94a3b8">Hono · Zod · JWT · AES-GCM</text>
-    <text x="112.5" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#64748b">Bookings · Signed QR Passes</text>
+  <!-- Box 2: API & DB -->
+  <g transform="translate(254, 60)">
+    <rect width="200" height="104" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1"/>
+    <text x="16" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#71717a">02 · API &amp; STORE</text>
+    <text x="16" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#18181b">Workers + D1</text>
+    <text x="16" y="76" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="#52525b">Hono · Zod · AES-GCM</text>
+    <text x="16" y="92" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.5" fill="#71717a">Bookings &amp; QR passes</text>
   </g>
 
-  <!-- Step 3: Vision Engine -->
-  <g transform="translate(645, 32)">
-    <rect width="225" height="120" rx="12" fill="#072822" stroke="#34d399" stroke-width="1.6"/>
-    <text x="112.5" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#34d399">3 · VISION AI</text>
-    <text x="112.5" y="64" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">YOLOv8n + Gradio</text>
-    <text x="112.5" y="88" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94a3b8">ByteTrack · ZeroGPU + CPU</text>
-    <text x="112.5" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#64748b">Polygon Match + Voting</text>
+  <!-- Box 3: Vision -->
+  <g transform="translate(494, 60)">
+    <rect width="200" height="104" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1"/>
+    <text x="16" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#71717a">03 · VISION</text>
+    <text x="16" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#18181b">YOLOv8n + Gradio</text>
+    <text x="16" y="76" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="#52525b">ByteTrack · ZeroGPU</text>
+    <text x="16" y="92" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.5" fill="#71717a">Polygon bay matching</text>
   </g>
 
-  <!-- Step 4: Forecasting -->
-  <g transform="translate(955, 32)">
-    <rect width="215" height="120" rx="12" fill="#211234" stroke="#c084fc" stroke-width="1.6"/>
-    <text x="107.5" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#c084fc">4 · FORECASTING</text>
-    <text x="107.5" y="64" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Random Forest</text>
-    <text x="107.5" y="88" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94a3b8">7-Day Demand (IST)</text>
-    <text x="107.5" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#64748b">Worker forest.json Fallback</text>
+  <!-- Box 4: Forecast -->
+  <g transform="translate(734, 60)">
+    <rect width="194" height="104" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1"/>
+    <text x="16" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#71717a">04 · FORECAST</text>
+    <text x="16" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#18181b">Random Forest</text>
+    <text x="16" y="76" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="#52525b">7-day demand (IST)</text>
+    <text x="16" y="92" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.5" fill="#71717a">Local JSON fallback</text>
   </g>
+
+  <!-- Bottom note -->
+  <text x="32" y="192" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.5" fill="#71717a">Optional edge capture: camera_agent/camera_capture.py posts compressed samples to POST /agent with a per-zone key.</text>
 </svg>

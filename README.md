@@ -1,64 +1,36 @@
-<div align="center">
+# PSGCAS SmartPark AI
 
-<img src="documentation/smartpark-banner.svg" alt="PSGCAS SmartPark AI Banner" width="100%"/>
+Campus parking management with role-based reservations, signed QR gate passes, YOLOv8n occupancy detection, and 7-day demand forecasting. Runs in simulation mode by default across **72 bays** in Library, Engineering, and Sports Centre (3 restricted).
 
-<br/>
-
-[![Live Dashboard](https://img.shields.io/badge/Live_Dashboard-GitHub_Pages-0ea5e9?style=for-the-badge&logo=githubpages&logoColor=white)](https://awt-sriram.github.io/SmartPark-AI/)
-[![Entrance Board](https://img.shields.io/badge/Entrance_Board-Public-10b981?style=for-the-badge&logo=statuspage&logoColor=white)](https://awt-sriram.github.io/SmartPark-AI/#/entrance)
-[![Worker API](https://img.shields.io/badge/Worker_API-Health-f59e0b?style=for-the-badge&logo=cloudflareworkers&logoColor=white)](https://smartpark-ai-api.smartpark-backend.workers.dev/health)
-[![AI Space](https://img.shields.io/badge/AI_Engine-ZeroGPU-8b5cf6?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/spaces/sriii77/Smartpark)
-
-**Smart campus parking in 3 words:** *Detect · Reserve · Predict*
-
-72 simulated bays across **Library**, **Engineering**, and **Sports Centre** (3 restricted) — built with 5 campus roles, encrypted verification, signed QR gate passes, YOLOv8n detection, and 7-day demand forecasts.
-
-</div>
+[Live dashboard](https://awt-sriram.github.io/SmartPark-AI/) · [Entrance display](https://awt-sriram.github.io/SmartPark-AI/#/entrance) · [Worker health](https://smartpark-ai-api.smartpark-backend.workers.dev/health) · [AI Space](https://huggingface.co/spaces/sriii77/Smartpark)
 
 ---
 
-## ⚡ Architecture & Live Flow
+![SmartPark AI system overview](documentation/smartpark-flow.svg)
 
-<img src="documentation/smartpark-flow.svg" alt="SmartPark AI Data Flow" width="100%"/>
+## Roles
 
-## 🎫 Signed QR Pass & Entry Lifecycle
-
-<img src="documentation/smartpark-pass.svg" alt="SmartPark AI Signed QR Gate Pass and Entry Lifecycle" width="100%"/>
-
-## 📊 Campus Zones & Demand Forecast
-
-<img src="documentation/smartpark-metrics.svg" alt="SmartPark AI Zone Occupancy and Forecast Metrics" width="100%"/>
-
-> <sub>Values above represent the **synthetic holdout evaluation** (`1,728 / 8,640` rows) and illustrative simulation layout — no real campus camera observations have been collected yet.</sub>
-
----
-
-## 👥 Roles at a Glance
-
-| Role | What they can do |
+| Role | Access |
 | :--- | :--- |
-| **Public** | View live zone counts on the [entrance board](https://awt-sriram.github.io/SmartPark-AI/#/entrance) without signing in |
-| **Student / Faculty / Guest** | Submit verification, get nearest-gate recommendations, reserve bays & show signed QR passes |
-| **Security** | Scan/verify QR passes at the gate, confirm parking, log mismatches & check out drivers |
-| **Admin** | Approve verifications, edit zones/polygons, run camera detection, resolve violations & export CSV |
+| Public | Aggregate zone counts on the entrance display, no sign-in |
+| Student / Faculty / Guest | Verification, gate-based recommendations, bookings, QR passes |
+| Security | Scan or verify QR passes, confirm parking, log mismatches, check out |
+| Admin | Approvals, zones and polygons, camera detection, violations, CSV export |
 
----
-
-## 📱 Try the Live Demo
+## Try the demo
 
 <table>
 <tr>
-<td width="165" align="center">
-  <img src="documentation/SmartPark-QR.png" width="135" alt="QR code for SmartPark AI"/>
-  <br/><sub>Scan on phone</sub>
+<td width="136" align="center">
+  <img src="documentation/SmartPark-QR.png" width="112" alt="QR code for SmartPark AI"/>
 </td>
 <td>
 
-1. **Create an account** (`Student`, `Faculty`, or `Guest`) using **fictional details** & a 10+ char password.
-2. **Submit verification** (e.g. `DEMO-ID01`, `DEMO-CAR01`) and wait for admin approval before booking.
-3. **Explore** the schematic bay map, gate-based recommendations, **Demand forecast** (next 7 days), and **My bookings** QR pass.
+1. Create a **Student**, **Faculty**, or **Guest** account with fictional details and a 10+ character password.
+2. Submit **Verification** (`DEMO-ID01`, `DEMO-CAR01`) and approve it from Admin before booking.
+3. Check the schematic bay map, gate recommendation, **Demand forecast**, and **My bookings** QR pass.
 
-> Full guide: [`documentation/walkthrough.md`](documentation/walkthrough.md) · Use separate browser profiles for driver vs staff roles.
+Use separate browser profiles for driver and staff views. See [`documentation/walkthrough.md`](documentation/walkthrough.md).
 
 </td>
 </tr>
@@ -66,69 +38,59 @@
 
 ---
 
-## 🧭 Explore More *(Click to Expand)*
-
 <details>
-<summary><b>🚀 Quickstart — Run Locally</b></summary>
+<summary><b>Run locally</b></summary>
 
-**Prerequisites:** Node 24 · npm 11 · Git · Python 3.12
+Requires Node 24, npm 11, Git, and Python 3.12.
 
 ```powershell
-# Option A: One-command isolated preview (Windows)
+# Isolated Windows preview (uses existing .wrangler/psgcas-v2 database)
 powershell.exe -NoProfile -File .\Start-Preview.ps1
 ```
 
 ```powershell
-# Option B: Manual frontend + Worker (local D1)
+# Manual setup
 npm ci
 Set-Location backend
 npx wrangler d1 migrations apply smartpark-campus --local
 npx wrangler d1 execute smartpark-campus --local --file seeds/demo.sql
 node provision.mjs --local
 Set-Location ..
-npm run dev:api   # Terminal 1
-npm run dev:web   # Terminal 2 -> http://localhost:5173
+npm run dev:api   # terminal 1
+npm run dev:web   # terminal 2 -> http://localhost:5173
 ```
 
-```powershell
-# Optional: Local AI engine (YOLOv8n + Gradio)
-py -3.12 -m venv ai_engine/.venv
-ai_engine/.venv/Scripts/python.exe -m pip install -r ai_engine/requirements.txt
-ai_engine/.venv/Scripts/python.exe ai_engine/train_model.py
-ai_engine/.venv/Scripts/python.exe ai_engine/app.py
-```
-
-*Full setup & secret generation: [`documentation/setup.md`](documentation/setup.md)*
+Full setup and secret generation: [`documentation/setup.md`](documentation/setup.md).
 
 </details>
 
 <details>
-<summary><b>🛠️ Full Tech Stack</b></summary>
+<summary><b>Stack &amp; synthetic evaluation</b></summary>
 
-| Layer | Stack | Notes |
-| :--- | :--- | :--- |
-| **Frontend** | React 19, Vite, Tailwind v4, Recharts, `jsqr`, `qrcode.react` | Hash routing on GitHub Pages, tested down to 320–360 px mobile |
-| **Backend** | Cloudflare Workers, Hono 5, Zod 4, JWT, AES-GCM | PBKDF2 passwords, 90-day profile expiry, cron cleanup |
-| **Database** | Cloudflare D1 (SQLite) | Migrations `0001`–`0004`, conflict-checked bookings |
-| **Vision AI** | Gradio 6.34, YOLOv8n, OpenCV, ByteTrack (`lap`) | Polygon matching, temporal voting, ZeroGPU + CPU fallback |
-| **Edge Agent** | `camera_agent/camera_capture.py` | OpenCV capture → `POST /agent` with revocable per-zone key |
-| **CI/CD** | GitHub Actions | `pages.yml` (dashboard) & `space.yml` (Hugging Face Space) |
+| Layer | Stack |
+| :--- | :--- |
+| Frontend | React 19, Vite, Tailwind v4, React Router 7, Recharts, `jsqr`, `qrcode.react` |
+| Backend | Cloudflare Workers, Hono 5, Zod 4, JWT, PBKDF2, AES-GCM |
+| Database | Cloudflare D1 (SQLite), migrations `0001`–`0004` |
+| AI / Vision | Python 3.12, Gradio 6.34, YOLOv8n, OpenCV, ByteTrack, ZeroGPU, scikit-learn |
+| Edge / CI | `camera_agent/camera_capture.py`, GitHub Actions (`pages.yml`, `space.yml`) |
+
+Synthetic holdout (`1,728 / 8,640` rows, chronological 80/20 split): **MAE `4.0732` pp · RMSE `5.2706` pp · R² `0.9747`**. Simulated data only — see [`documentation/pilot.md`](documentation/pilot.md).
 
 </details>
 
 <details>
-<summary><b>📁 Project Layout & Verification</b></summary>
+<summary><b>Layout &amp; tests</b></summary>
 
 ```text
-SmartPark-AI/
-├── .github/workflows/   # pages.yml & space.yml
-├── ai_engine/           # Gradio app, YOLOv8n detector, ByteTrack, RF training
-├── backend/             # Hono Worker, D1 migrations (0001-0004), forest.json
-├── camera_agent/        # OpenCV edge capture script
-├── documentation/       # Guides, animated SVGs, QR code & pilot CSV templates
-├── frontend/            # React 19 + Vite + Tailwind v4 SPA
-├── tests/               # Node, SQLite, API, admin, campus & vision checks
-└── Start-Preview.ps1    # Local preview launcher
+.github/workflows/   pages.yml, space.yml
+ai_engine/           Gradio app, YOLOv8n detector, ByteTrack, model training
+backend/             Hono Worker, D1 migrations, seed, forest.json fallback
+camera_agent/        OpenCV capture agent
+documentation/       Guides, architecture SVG, QR code, pilot CSV templates
+frontend/            React 19 + Vite SPA
+tests/               Node, SQLite, API, admin, campus and vision checks
+Start-Preview.ps1    Local preview launcher
 ```
 
 ```powershell
@@ -141,16 +103,11 @@ ai_engine/.venv/Scripts/python.exe tests/counting.py
 </details>
 
 <details>
-<summary><b>📚 Docs & Prototype Limits</b></summary>
+<summary><b>Documentation &amp; notes</b></summary>
 
-- [Campus Guide](documentation/campus.md) · [Operator & API Guide](documentation/operations.md) · [Setup & Deploy](documentation/setup.md) · [Walkthrough](documentation/walkthrough.md) · [Pilot Protocol](documentation/pilot.md) · [Progress Log](PROGRESS.md) · [Notices](THIRD_PARTY_NOTICES.md)
-- **Demo data only** — never upload footage with identifiable faces or licence plates to the public Space.
-- **Simulation default** — no physical cameras connected; distances are straight-line estimates from illustrative coordinates.
+[Campus guide](documentation/campus.md) · [Operations &amp; API](documentation/operations.md) · [Setup](documentation/setup.md) · [Walkthrough](documentation/walkthrough.md) · [Pilot protocol](documentation/pilot.md) · [Progress log](PROGRESS.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+- Prototype uses fictional demo data only. Do not upload footage containing identifiable faces or licence plates to the public Space.
+- No physical campus cameras are connected by default. Map distances are straight-line estimates from illustrative coordinates.
 
 </details>
-
----
-
-<div align="center">
-<sub>Built by <a href="https://github.com/AWT-SRIRAM"><b>AWT-SRIRAM</b></a> · PSGCAS SmartPark AI</sub>
-</div>
