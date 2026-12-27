@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 185" width="100%" height="185" role="img" aria-label="SmartPark AI Architecture Flow">
+  <defs>
+    <linearGradient id="bgf" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <filter id="dotGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="185" rx="16" fill="url(#bgf)" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Connecting lines -->
+  <line x1="250" y1="92" x2="328" y2="92" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+  <line x1="560" y1="92" x2="638" y2="92" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+  <line x1="870" y1="92" x2="948" y2="92" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Animated data packets -->
+  <circle cy="92" r="5" fill="#38bdf8" filter="url(#dotGlow)">
+    <animate attributeName="cx" values="250;328" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cy="92" r="5" fill="#fbbf24" filter="url(#dotGlow)">
+    <animate attributeName="cx" values="560;638" dur="1.6s" begin="0.4s" repeatCount="indefinite"/>
+  </circle>
+  <circle cy="92" r="5" fill="#34d399" filter="url(#dotGlow)">
+    <animate attributeName="cx" values="870;948" dur="1.6s" begin="0.8s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Step 1: Frontend -->
+  <g transform="translate(30, 32)">
+    <rect width="220" height="120" rx="12" fill="#0f2338" stroke="#38bdf8" stroke-width="1.6"/>
+    <text x="110" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#38bdf8">1 · FRONTEND</text>
+    <text x="110" y="64" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">React 19 + Vite</text>
+    <text x="110" y="88" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94a3b8">GitHub Pages · Hash SPA</text>
+    <text x="110" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#64748b">5 Roles + Entrance Board</text>
+  </g>
+
+  <!-- Step 2: Worker + D1 -->
+  <g transform="translate(335, 32)">
+    <rect width="225" height="120" rx="12" fill="#231c0d" stroke="#fbbf24" stroke-width="1.6"/>
+    <text x="112.5" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#fbbf24">2 · API &amp; DATABASE</text>
+    <text x="112.5" y="64" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Workers + D1</text>
+    <text x="112.5" y="88" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94a3b8">Hono · Zod · JWT · AES-GCM</text>
+    <text x="112.5" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#64748b">Bookings · Signed QR Passes</text>
+  </g>
+
+  <!-- Step 3: Vision Engine -->
+  <g transform="translate(645, 32)">
+    <rect width="225" height="120" rx="12" fill="#072822" stroke="#34d399" stroke-width="1.6"/>
+    <text x="112.5" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#34d399">3 · VISION AI</text>
+    <text x="112.5" y="64" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">YOLOv8n + Gradio</text>
+    <text x="112.5" y="88" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94a3b8">ByteTrack · ZeroGPU + CPU</text>
+    <text x="112.5" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#64748b">Polygon Match + Voting</text>
+  </g>
+
+  <!-- Step 4: Forecasting -->
+  <g transform="translate(955, 32)">
+    <rect width="215" height="120" rx="12" fill="#211234" stroke="#c084fc" stroke-width="1.6"/>
+    <text x="107.5" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#c084fc">4 · FORECASTING</text>
+    <text x="107.5" y="64" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Random Forest</text>
+    <text x="107.5" y="88" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" fill="#94a3b8">7-Day Demand (IST)</text>
+    <text x="107.5" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#64748b">Worker forest.json Fallback</text>
+  </g>
+</svg>

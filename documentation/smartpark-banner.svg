@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="100%" height="280" role="img" aria-label="PSGCAS SmartPark AI Banner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0c2233"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="scan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="1" opacity="0.55"/>
+    </pattern>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="lotClip">
+      <rect x="740" y="48" width="404" height="184" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="280" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="280" rx="18" fill="url(#grid)"/>
+
+  <!-- Ambient glow -->
+  <circle cx="960" cy="140" r="190" fill="#0ea5e9" opacity="0.08"/>
+  <circle cx="200" cy="60" r="140" fill="#10b981" opacity="0.06"/>
+
+  <!-- Left Title Block -->
+  <g transform="translate(56, 60)">
+    <!-- Live pill -->
+    <rect x="0" y="0" width="222" height="28" rx="14" fill="#0f2937" stroke="#22d3ee" stroke-opacity="0.45"/>
+    <circle cx="18" cy="14" r="5" fill="#34d399" filter="url(#glow)">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="32" y="18.5" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.8" fill="#a5f3fc">SIMULATION LIVE · 72 BAYS</text>
+
+    <text x="0" y="84" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="48" font-weight="800" fill="#f8fafc" letter-spacing="-1">
+      PSGCAS <tspan fill="url(#accent)">SmartPark AI</tspan>
+    </text>
+
+    <text x="0" y="122" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="18" fill="#94a3b8">
+      Smart campus parking, signed QR passes, YOLOv8n detection &amp; 7-day forecasts.
+    </text>
+
+    <!-- Bottom tags -->
+    <g transform="translate(0, 146)" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12" font-weight="600">
+      <rect x="0" y="0" width="88" height="26" rx="6" fill="#1e293b"/>
+      <text x="44" y="17" text-anchor="middle" fill="#38bdf8">React 19</text>
+      <rect x="98" y="0" width="122" height="26" rx="6" fill="#1e293b"/>
+      <text x="159" y="17" text-anchor="middle" fill="#fbbf24">Workers + D1</text>
+      <rect x="230" y="0" width="108" height="26" rx="6" fill="#1e293b"/>
+      <text x="284" y="17" text-anchor="middle" fill="#34d399">YOLOv8n</text>
+      <rect x="348" y="0" width="110" height="26" rx="6" fill="#1e293b"/>
+      <text x="403" y="17" text-anchor="middle" fill="#c084fc">ZeroGPU</text>
+    </g>
+  </g>
+
+  <!-- Right Animated Parking Lot Schematic -->
+  <rect x="740" y="48" width="404" height="184" rx="16" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <g clip-path="url(#lotClip)">
+    <!-- Lane divider -->
+    <line x1="762" y1="140" x2="1122" y2="140" stroke="#334155" stroke-width="2" stroke-dasharray="10 8"/>
+
+    <!-- Top row bays -->
+    <!-- A1 Free -->
+    <rect x="766" y="64" width="66" height="58" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+    <text x="799" y="92" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#a7f3d0">L-01</text>
+    <text x="799" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#34d399">FREE</text>
+
+    <!-- A2 Occupied -->
+    <rect x="846" y="64" width="66" height="58" rx="8" fill="#450a0a" stroke="#f87171" stroke-width="1.8"/>
+    <text x="879" y="92" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#fecaca">L-02</text>
+    <text x="879" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#f87171">FULL</text>
+
+    <!-- A3 Reserved (pulse) -->
+    <rect x="926" y="64" width="66" height="58" rx="8" fill="#451a03" stroke="#fbbf24" stroke-width="1.8">
+      <animate attributeName="stroke-opacity" values="1;0.4;1" dur="2.2s" repeatCount="indefinite"/>
+    </rect>
+    <text x="959" y="92" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#fde68a">L-03</text>
+    <text x="959" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#fbbf24">QR HOLD</text>
+
+    <!-- A4 Free -->
+    <rect x="1006" y="64" width="66" height="58" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+    <text x="1039" y="92" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#a7f3d0">E-01</text>
+    <text x="1039" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#34d399">FREE</text>
+
+    <!-- Bottom row bays -->
+    <!-- B1 Occupied -->
+    <rect x="766" y="158" width="66" height="58" rx="8" fill="#450a0a" stroke="#f87171" stroke-width="1.8"/>
+    <text x="799" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#fecaca">E-02</text>
+    <text x="799" y="202" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#f87171">FULL</text>
+
+    <!-- B2 Free (switches highlight) -->
+    <rect x="846" y="158" width="66" height="58" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.8">
+      <animate attributeName="fill" values="#064e3b;#065f46;#064e3b" dur="3s" repeatCount="indefinite"/>
+    </rect>
+    <text x="879" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#a7f3d0">E-03</text>
+    <text x="879" y="202" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#34d399">BEST PICK</text>
+
+    <!-- B3 Free -->
+    <rect x="926" y="158" width="66" height="58" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+    <text x="959" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#a7f3d0">S-01</text>
+    <text x="959" y="202" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#34d399">FREE</text>
+
+    <!-- B4 Restricted -->
+    <rect x="1006" y="158" width="66" height="58" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <text x="1039" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#cbd5e1">S-02</text>
+    <text x="1039" y="202" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9.5" fill="#94a3b8">STAFF</text>
+
+    <!-- Mini label on far right -->
+    <g transform="translate(1098, 140) rotate(-90)">
+      <text x="0" y="6" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#475569">AI SCAN</text>
+    </g>
+
+    <!-- Scanning beam sweep -->
+    <rect x="660" y="48" width="90" height="184" fill="url(#scan)">
+      <animate attributeName="x" values="650;1144;650" dur="5.5s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+</svg>
