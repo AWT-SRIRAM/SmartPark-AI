@@ -14,6 +14,8 @@ Open [the local preview](http://localhost:4180/SmartPark-AI/) on the development
 
 ## Isolated preview
 
+On the configured development PC, run `powershell.exe -NoProfile -File .\Start-Preview.ps1` from the project root after restarting Windows. It starts local services in the background and reuses the isolated database. Allow time for Python to load. Existing listeners are left alone. Startup logs are in the ignored preview-*.log files.
+
 Follow [setup](setup.md) for prerequisites and keys. For a new preview database append `--persist-to .wrangler/psgcas-v2` to both local D1 commands in backend. Only on initial setup run `node provision.mjs --local --preview` and `node provision.mjs --local --preview --security`. Keep the two resulting preview credential files private.
 
 Run the AI setup with GRADIO_SERVER_PORT set to 7866. In another terminal run the following from backend.
