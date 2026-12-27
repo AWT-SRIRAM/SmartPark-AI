@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 156" width="100%" height="156" role="img" aria-label="SmartPark AI entry lifecycle">
+  <rect width="960" height="156" rx="12" fill="#fafafa" stroke="#e4e4e7" stroke-width="1"/>
+  <text x="32" y="32" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a" letter-spacing="0.6">ENTRY LIFECYCLE</text>
+
+  <!-- Track line -->
+  <line x1="90" y1="86" x2="870" y2="86" stroke="#d4d4d8" stroke-width="1.5"/>
+
+  <!-- Calm moving progress indicator -->
+  <circle cy="86" r="4.5" fill="#18181b">
+    <animate attributeName="cx" values="90;330;570;810;810;90" dur="8s" repeatCount="indefinite" keyTimes="0;0.24;0.48;0.72;0.9;1"/>
+    <animate attributeName="opacity" values="1;1;1;1;0;0" dur="8s" repeatCount="indefinite" keyTimes="0;0.24;0.48;0.72;0.9;1"/>
+  </circle>
+
+  <!-- Step 1 -->
+  <g transform="translate(32, 54)">
+    <rect width="176" height="72" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1"/>
+    <text x="14" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#71717a">01</text>
+    <text x="14" y="44" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="600" fill="#18181b">Verify profile</text>
+    <text x="14" y="60" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11" fill="#71717a">AES-GCM · 90d expiry</text>
+  </g>
+
+  <!-- Step 2 -->
+  <g transform="translate(272, 54)">
+    <rect width="176" height="72" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1"/>
+    <text x="14" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#71717a">02</text>
+    <text x="14" y="44" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="600" fill="#18181b">Reserve bay</text>
+    <text x="14" y="60" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11" fill="#71717a">Conflict-checked in D1</text>
+  </g>
+
+  <!-- Step 3 -->
+  <g transform="translate(512, 54)">
+    <rect width="176" height="72" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1"/>
+    <text x="14" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#71717a">03</text>
+    <text x="14" y="44" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="600" fill="#18181b">Scan QR pass</text>
+    <text x="14" y="60" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11" fill="#71717a">Live bay check at gate</text>
+  </g>
+
+  <!-- Step 4 -->
+  <g transform="translate(752, 54)">
+    <rect width="176" height="72" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1"/>
+    <text x="14" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#71717a">04</text>
+    <text x="14" y="44" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="600" fill="#18181b">Check out</text>
+    <text x="14" y="60" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11" fill="#71717a">Free reading releases hold</text>
+  </g>
+</svg>

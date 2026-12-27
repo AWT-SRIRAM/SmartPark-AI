@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 190" width="100%" height="190" role="img" aria-label="Synthetic demand forecast evaluation summary">
+  <rect width="960" height="190" rx="12" fill="#fafafa" stroke="#e4e4e7" stroke-width="1"/>
+
+  <!-- Left: Clean minimal curve -->
+  <g transform="translate(32, 24)">
+    <text x="0" y="10" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a" letter-spacing="0.6">SYNTHETIC DEMAND CURVE (ILLUSTRATIVE · IST)</text>
+
+    <!-- Subtle hairline grid -->
+    <g stroke="#e4e4e7" stroke-width="1">
+      <line x1="0" y1="42" x2="540" y2="42"/>
+      <line x1="0" y1="80" x2="540" y2="80"/>
+      <line x1="0" y1="118" x2="540" y2="118" stroke="#d4d4d8"/>
+    </g>
+
+    <!-- Subtle area -->
+    <path d="M 0,108 C 60,104 95,78 145,62 C 195,46 235,44 285,60 C 335,76 385,96 435,78 C 480,62 510,48 540,58 L 540,118 L 0,118 Z"
+          fill="#18181b" fill-opacity="0.04"/>
+
+    <!-- Minimal ink curve with gentle draw-in -->
+    <path d="M 0,108 C 60,104 95,78 145,62 C 195,46 235,44 285,60 C 335,76 385,96 435,78 C 480,62 510,48 540,58"
+          fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round"
+          stroke-dasharray="620" stroke-dashoffset="620">
+      <animate attributeName="stroke-dashoffset" from="620" to="0" dur="1.8s" fill="freeze"/>
+    </path>
+
+    <!-- Single quiet dot at peak -->
+    <circle cx="222" cy="49" r="3.5" fill="#18181b"/>
+    <text x="222" y="37" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#52525b">peak</text>
+
+    <!-- X labels -->
+    <g transform="translate(0, 138)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#71717a">
+      <text x="0" y="0">06:00</text>
+      <text x="135" y="0" text-anchor="middle">10:00</text>
+      <text x="270" y="0" text-anchor="middle">14:00</text>
+      <text x="405" y="0" text-anchor="middle">18:00</text>
+      <text x="540" y="0" text-anchor="end">22:00</text>
+    </g>
+  </g>
+
+  <!-- Vertical rule -->
+  <line x1="606" y1="26" x2="606" y2="164" stroke="#e4e4e7" stroke-width="1"/>
+
+  <!-- Right: Clean typographic KPIs -->
+  <g transform="translate(636, 30)">
+    <text x="0" y="4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a" letter-spacing="0.6">HOLDOUT METRICS</text>
+
+    <g transform="translate(0, 34)">
+      <text x="0" y="22" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#18181b">0.9747</text>
+      <text x="0" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#71717a">R² SCORE</text>
+    </g>
+
+    <g transform="translate(154, 34)">
+      <text x="0" y="22" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="28" font-weight="600" fill="#18181b">4.07</text>
+      <text x="0" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#71717a">MAE (PP)</text>
+    </g>
+
+    <g transform="translate(0, 98)">
+      <text x="0" y="20" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="600" fill="#18181b">5.27 pp</text>
+      <text x="0" y="36" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#71717a">RMSE</text>
+    </g>
+
+    <g transform="translate(154, 98)">
+      <text x="0" y="20" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="600" fill="#18181b">1,728 / 8,640</text>
+      <text x="0" y="36" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#71717a">80/20 SPLIT</text>
+    </g>
+  </g>
+</svg>
