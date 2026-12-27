@@ -1,6 +1,6 @@
 # PSGCAS SmartPark AI
 
-The [campus preview guide](documentation/campus.md) covers five roles, verification, reservations, signed passes, campus configuration, security operations and the [pilot evaluation](documentation/pilot.md). The public links below point to the existing deployment. The upgrade requires release approval.
+The [campus guide](documentation/campus.md) covers five roles, verification, reservations, signed passes, campus configuration, security operations and the [pilot evaluation](documentation/pilot.md). The campus demo is deployed. Open the [public entrance display](https://awt-sriram.github.io/SmartPark-AI/#/entrance) for simulated availability without signing in.
 
 [Open the campus dashboard](https://awt-sriram.github.io/SmartPark-AI/) · [Worker health](https://smartpark-ai-api.smartpark-backend.workers.dev/health) · [AI Space](https://huggingface.co/spaces/sriii77/Smartpark)
 
@@ -16,7 +16,7 @@ Scan this code or share the full address `https://awt-sriram.github.io/SmartPark
 
 ## Try the demo
 
-1. Choose **Create account**, select student or faculty, and set a unique password of at least ten characters.
+1. Choose **Create account**, select student, faculty or guest, and set a unique password of at least ten characters. Use fictional details. Complete Verification and wait for administrator approval before booking. Guest bookings also need individual approval.
 2. Select a gate, zone and vehicle type. The recommendation uses the profile vehicle when the filter shows all vehicles. A recommendation does not reserve a space.
 3. Click a bay to see its status. The map shows a schematic layout. Distances are straight-line estimates using demo coordinates.
 4. Open **Demand forecast** and select a time in the next seven days. The Random Forest was trained only on synthetic data.

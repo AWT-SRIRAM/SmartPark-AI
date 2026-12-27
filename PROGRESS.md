@@ -58,3 +58,11 @@ Phase 7 — role navigation, two-step registration, pass display and scanner, re
 ### Preview restart
 
 The preview servers were offline after the session ended. Added Start-Preview.ps1 and tested startup against the existing isolated database. Vite built successfully, seven Node tests passed and the local Pages path, simulated entrance board and Gradio endpoint catalogue returned 200. The existing production Worker still returns 404 for /entrance. Main remains at 4d061fc pending approval.
+
+### Approved production release · 2026-12-27
+
+- Fast-forwarded main to d3787f4 after approval. [Pages](https://github.com/AWT-SRIRAM/SmartPark-AI/actions/runs/52112101751) and [Space](https://github.com/AWT-SRIRAM/SmartPark-AI/actions/runs/52112101920) completed successfully. The previous main remains on backup/pre-psgcas-4d061fc.
+- Deployed Worker e46f4998-1dc5-496f-8334-ee4d184d8cd6 with independent profile and pass secrets. Retained JWT secret and smartpark-campus D1. Applied 0002 through 0004 without seeding. No pending migrations or foreign key errors. Verified four users, three zones, 72 bays and simulation mode before and after. Existing admin login, health, entrance, parking, configuration, reviews, monitor and reports returned 200.
+- Hugging Face reported RUNNING at 9283552544d98d33fb7182bb4262fae6e9a0eec0. Direct queue tests passed for health, synthetic forecast, unmarked empty region, JPEG and MP4. Vision requests used ZeroGPU. Production mode stayed in simulation.
+- Live browser tests at 320, 360, 390, 430 and 844 pixels found no page-level horizontal overflow on login, registration or entrance. The entrance deep link reloaded and displayed all three simulated zones. Authenticated phone-width tests ran against isolated preview data at 360 pixels for student, faculty, guest, admin and security, including all eight admin tabs, the gate controls and sign-out. The temporary staff test account was disabled.
+- Local tests passed for schema, vision, counting, API, admin, campus workflows and seven Node checks including mocked queue and quota errors. Booking writes and replay tests stayed in the preview database. Physical phones, live camera capture, optical QR scans and campus accuracy remain unverified.

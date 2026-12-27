@@ -1,6 +1,6 @@
-# PSGCAS campus preview
+# PSGCAS campus demo
 
-Open [the local preview](http://localhost:4180/SmartPark-AI/) on the development PC while the servers run. Use separate browser profiles for drivers and staff. The dashboard is a simulation. All zone names, capacities, coordinates and vehicle references are illustrative.
+Open [the live dashboard](https://awt-sriram.github.io/SmartPark-AI/) or [entrance board](https://awt-sriram.github.io/SmartPark-AI/#/entrance) on a phone. For write tests use [the isolated preview](http://localhost:4180/SmartPark-AI/) on the development PC while the servers run. Use separate browser profiles for drivers and staff. The dashboard is a simulation. All zone names, capacities, coordinates and vehicle references are illustrative.
 
 ## Demonstrate an entry
 
@@ -38,6 +38,6 @@ Run `node tests/api.mjs --preview`, `node tests/admin.mjs --preview` and `node t
 
 Configure a webcam source and webcam mode. Rotate the zone key in Campus controls. Set process variables from camera_agent/.env.example privately. Use APPROVED_DEMO=YES only for approved non-identifying demo footage. Run `ai_engine/.venv/Scripts/python.exe camera_agent/camera_capture.py` from the project root. The local OpenCV agent sends up to three compressed samples per request to POST /agent with a per-zone bearer key. Rotating the key revokes the previous one. Stop with Ctrl+C. A failed connection expires after the larger of 90 seconds or three sample intervals. Use Security desk to report failure immediately.
 
-## Release gate
+## Release checklist for future upgrades
 
 Keep this branch separate until explicit approval. Verify a hosted preview separately if required before release. No shared cloud preview has been created. Before rollout review database backup and rollback, Worker cron quotas and camera permissions. Keep simulation enabled. Configure independent PROFILE_KEY and PASS_SECRET secrets and retain JWT_SECRET. Apply only outstanding D1 migrations to the existing database. Never rerun the seed there. Deploy the compatible Worker before publishing the new clients. Merging to main triggers the existing Pages and Space workflows. Check Worker health, Space queue, Pages assets and the complete gate flow with fictional data. For rollback restore prior service code with the additive schema retained. Keep signing and encryption keys in a private vault.

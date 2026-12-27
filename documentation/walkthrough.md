@@ -4,7 +4,7 @@
 
 ## Find a space
 
-1. Click **Create account**. Enter your name, email and a unique password with at least ten characters. Select Student or Faculty and your usual vehicle. Registration opens the dashboard automatically. Returning users click **Sign in**.
+1. Click **Create account**. Enter a fictional name, demo email and a unique password with at least ten characters. Select Student, Faculty or Guest and your vehicle. Registration opens Verification. See the [campus guide](campus.md) for approval, QR entry and checkout. Returning users click **Sign in**.
 2. On **Overview**, check the data source at the top. **Simulated data** means this is a demonstration. The demo has 72 spaces, including three restricted bays. Available, occupied and unknown counts exclude restricted bays.
 3. Open **Parking map**. On a phone, tap the menu in the top left first. Select **A · Library**, **Two-wheelers** and **West gate**. This shows A17 through A24. Select a bay to see its current status. The nearest-space card updates as the filters or readings change.
 4. Green means available, red occupied, yellow restricted and grey unknown. A brighter green outline marks the suggested space. If none are free, choose All zones. Suggestions never reserve a bay.
