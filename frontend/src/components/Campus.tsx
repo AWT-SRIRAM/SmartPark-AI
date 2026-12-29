@@ -3,7 +3,7 @@ export function Campus() {
     <svg
       viewBox="0 0 600 340"
       role="img"
-      aria-label="Illustration of the campus library and parking lot"
+      aria-label="Illustration of the PSGCAS campus and parking lot"
     >
       <defs>
         <pattern
@@ -93,7 +93,7 @@ export function Campus() {
           fontWeight="bold"
           textAnchor="middle"
         >
-          LIBRARY
+          PSGCAS
         </text>
       </g>
       <path d="M428 102l72-37v98l-72 37" fill="#a7b9d1" />
