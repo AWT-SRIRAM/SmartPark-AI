@@ -4,12 +4,12 @@ db = sqlite3.connect(":memory:")
 db.execute("PRAGMA foreign_keys=ON")
 for f in ["migrations/0001_schema.sql", "seeds/demo.sql", "seeds/demo.sql"]:
     db.executescript(pathlib.Path("backend", f).read_text())
-assert db.execute("select count(*) from parking_slots").fetchone()[0] == 72
+assert db.execute("select count(*) from parking_slots").fetchone()[0] == 96
 assert (
     db.execute(
         "select count(*) from parking_history where available+occupied=23"
     ).fetchone()[0]
-    == 72
+    == 96
 )
 assert not db.execute("pragma foreign_key_check").fetchall()
 try:
@@ -27,7 +27,7 @@ for path in sorted(pathlib.Path("backend/migrations").glob("*.sql"))[1:]:
 assert db.execute(
     "SELECT count(*) FROM users WHERE campus_role IS NULL"
 ).fetchone() == (3,)
-assert db.execute("SELECT count(*) FROM parking_slots").fetchone() == (72,)
+assert db.execute("SELECT count(*) FROM parking_slots").fetchone() == (96,)
 db.execute(
     "INSERT INTO parking_zones(id,name,x,y,capacity,measured,seen) VALUES('Z','Demo',1,1,1,0,unixepoch())"
 )

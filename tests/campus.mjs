@@ -42,8 +42,8 @@ await call(a, "/api/admin/settings", {
 });
 await call(a, "/api/parking");
 const booking = {
-  zone: "A",
-  slot: "A01",
+  zone: "Z1",
+  slot: "Z101",
   start: t - 1,
   finish: t + 1800,
   kind: "four",
@@ -136,15 +136,15 @@ assert.ok(
     !("document" in preview.profile),
 );
 await call(s, "staff/correct", {
-  zone: "A",
-  slot: "A01",
+  zone: "Z1",
+  slot: "Z101",
   status: "occupied",
   reason: "Manual count",
 });
 await call(s, "staff/scan", { ...pass, enter: true }, 409);
 await call(s, "staff/correct", {
-  zone: "A",
-  slot: "A01",
+  zone: "Z1",
+  slot: "Z101",
   status: "available",
   reason: "Manual count",
 });
@@ -166,8 +166,8 @@ assert.ok(
 await call(s, "staff/action", { id, action: "checkout" });
 await call(winner, "reserve", booking, 409);
 await call(s, "staff/correct", {
-  zone: "A",
-  slot: "A01",
+  zone: "Z1",
+  slot: "Z101",
   status: "available",
   reason: "Manual count",
 });

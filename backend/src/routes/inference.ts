@@ -63,7 +63,7 @@ app.post("/predict", limit, async (c) => {
     date.getUTCHours(),
     weekday,
     (100 * stats.used) / stats.known,
-    Math.max(0, ["A", "B", "C"].indexOf(b.zone)),
+    Math.max(0, ["Z1", "Z2", "Z3", "Z4"].indexOf(b.zone)),
     Number(weekday < 5),
     Number(b.event),
   ];

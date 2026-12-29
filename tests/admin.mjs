@@ -40,7 +40,7 @@ assert.ok(!(await call("zones")).some((z) => z.id === cam.zone));
 const row = await call("predict", {
   target: Math.floor(Date.now() / 1000) + 3600,
   event: false,
-  zone: "A",
+  zone: "Z1",
 });
 console.log(row);
 assert.ok(row.available >= 0);
@@ -52,7 +52,7 @@ try {
     "admin/slots",
     {
       id: "X9",
-      zone: "A",
+      zone: "Z1",
       vehicle: "two",
       restricted: 1,
       polygon: [
@@ -138,7 +138,7 @@ try {
         frames: [readFileSync(path).toString("base64")],
       }),
     });
-  assert.equal((await postFrame("A")).status, 403);
+  assert.equal((await postFrame("Z1")).status, 403);
   assert.equal((await postFrame(cam.zone)).status, 200);
   await call("campus/key", { zone: cam.zone });
   assert.equal((await postFrame(cam.zone)).status, 403);
