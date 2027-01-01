@@ -1,6 +1,6 @@
 # SmartPark AI progress
 
-The prototype is deployed on [GitHub Pages](https://awt-sriram.github.io/SmartPark-AI/), [Cloudflare Workers](https://smartpark-ai-api.smartpark-backend.workers.dev/health), D1 and [Hugging Face](https://huggingface.co/spaces/sriii77/Smartpark). The selected source is simulation.
+The prototype is deployed on [GitHub Pages](https://awt-sriram.github.io/SmartPark-AI/), [Cloudflare Workers](https://smartpark-ai-api.tgbsri2006.workers.dev/health), D1 and [Hugging Face](https://huggingface.co/spaces/sriii77/Smartpark). The selected source is simulation.
 
 | Phase | Delivered |
 | --- | --- |

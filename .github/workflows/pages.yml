@@ -24,7 +24,7 @@ jobs:
       - run: npm test
       - run: npm run build -w frontend
         env:
-          VITE_API_URL: https://smartpark-ai-api.smartpark-backend.workers.dev
+          VITE_API_URL: https://smartpark-ai-api.tgbsri2006.workers.dev
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist

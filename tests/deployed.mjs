@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 if (!process.argv.includes("--live"))
   throw Error("Use --live to exercise production");
-const base = "https://smartpark-ai-api.smartpark-backend.workers.dev";
+const base = "https://smartpark-ai-api.tgbsri2006.workers.dev";
 const origin = "https://awt-sriram.github.io";
 const file = "tests/smoke.local.json";
 const first = !existsSync(file);

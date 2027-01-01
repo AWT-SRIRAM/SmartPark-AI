@@ -2,7 +2,7 @@
 
 Campus parking management with role-based reservations, signed QR gate passes, YOLOv8n occupancy detection, and 7-day demand forecasting. Starts in simulation mode across **96 bays** in Z1 (Near Main Gate), Z2 (Behind L-Block), Z3 (Q-Block Underground), and Z4 (Near Gym / N-Block) (4 restricted).
 
-[Live dashboard](https://awt-sriram.github.io/SmartPark-AI/) · [Entrance display](https://awt-sriram.github.io/SmartPark-AI/#/entrance) · [Worker health](https://smartpark-ai-api.smartpark-backend.workers.dev/health) · [AI Space](https://huggingface.co/spaces/sriii77/Smartpark)
+[Live dashboard](https://awt-sriram.github.io/SmartPark-AI/) · [Entrance display](https://awt-sriram.github.io/SmartPark-AI/#/entrance) · [Worker health](https://smartpark-ai-api.tgbsri2006.workers.dev/health) · [AI Space](https://huggingface.co/spaces/sriii77/Smartpark)
 
 ---
 
