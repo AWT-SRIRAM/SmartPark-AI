@@ -6,6 +6,6 @@
  "workers_dev":true,
  "preview_urls":false,
  "triggers":{"crons":["*/5 * * * *"]},
- "d1_databases":[{"binding":"DB","database_name":"smartpark-campus","database_id":"3bf3829c-c0f3-4932-844b-3d8d063350f0"}],
+ "d1_databases":[{"binding":"DB","database_name":"smartpark-campus","database_id":"4d4f23b9-7994-4c33-8acb-c3c4f5d3a36b"}],
  "vars":{"ALLOWED_ORIGINS":"https://awt-sriram.github.io","HF_SPACE_URL":"https://sriii77-smartpark.hf.space"}
 }

@@ -10,7 +10,7 @@ INSERT OR IGNORE INTO parking_zones(id, name, x, y) VALUES
 DELETE FROM parking_passes WHERE booking IN (SELECT id FROM reservations WHERE zone IN ('A', 'B', 'C'));
 DELETE FROM check_in_out WHERE booking IN (SELECT id FROM reservations WHERE zone IN ('A', 'B', 'C'));
 DELETE FROM reservations WHERE zone IN ('A', 'B', 'C');
-DELETE FROM incidents WHERE zone IN ('A', 'B', 'C');
+DELETE FROM incidents WHERE zone IN ('A', 'B', 'C') OR slot IN (SELECT id FROM parking_slots WHERE zone IN ('A', 'B', 'C'));
 DELETE FROM survey WHERE zone IN ('A', 'B', 'C');
 DELETE FROM agent_keys WHERE zone IN ('A', 'B', 'C');
 DELETE FROM violations WHERE slot IN (SELECT id FROM parking_slots WHERE zone IN ('A', 'B', 'C'));
@@ -21,6 +21,9 @@ DELETE FROM cameras WHERE zone IN ('A', 'B', 'C');
 DELETE FROM parking_zones WHERE id IN ('A', 'B', 'C');
 
 -- Seed cameras and 24 demo bays per Z1-Z4 zone when missing.
+UPDATE parking_zones SET audience = 'all' WHERE id IN ('Z1', 'Z2');
+UPDATE parking_zones SET audience = 'faculty' WHERE id IN ('Z3', 'Z4');
+
 INSERT OR IGNORE INTO cameras(zone, name, source)
   SELECT id, name || ' camera', 'webcam' FROM parking_zones WHERE id IN ('Z1', 'Z2', 'Z3', 'Z4');
 
