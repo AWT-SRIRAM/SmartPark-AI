@@ -90,18 +90,12 @@ function Login({ login }: { login: (u: User) => void }) {
             <br />
             <span>Get to class.</span>
           </h1>
-          <p>Check campus parking before you head out.</p>
         </div>
         <Campus />
       </article>
       <div className="formwrap">
         <form onSubmit={submit} className="stack">
           <h1>{register ? "Create account" : "Welcome back"}</h1>
-          <p>
-            {register
-              ? "PSGCAS demo · Use fictional details. Complete verification after signup."
-              : "Sign in to see campus availability."}
-          </p>
           {register && (
             <label>
               Full name
@@ -235,9 +229,6 @@ function Forecast({ zones, zone }: { zones: Zone[]; zone: string }) {
             <p>{value.model}</p>
           </div>
         )}
-        <small>
-          Synthetic demonstration only. Actual availability may differ.
-        </small>
       </form>
     </section>
   );
@@ -410,15 +401,13 @@ export default function App() {
           <div className="pagehead">
             <div>
               <h1>{nav.find((n) => n[0] === path)?.[1] || "Overview"}</h1>
-              <p>
-                {path === "/"
-                  ? "Welcome, " +
-                    user.name.split(" ")[0] +
-                    ". Find parking near your destination."
-                  : new Date().toLocaleDateString(undefined, {
-                      dateStyle: "long",
-                    })}
-              </p>
+              {path !== "/" && (
+                <p>
+                  {new Date().toLocaleDateString(undefined, {
+                    dateStyle: "long",
+                  })}
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-3">
               {data && (

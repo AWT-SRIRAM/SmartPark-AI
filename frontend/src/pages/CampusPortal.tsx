@@ -132,10 +132,7 @@ export function Entrance({ embedded = false }: { embedded?: boolean }) {
           <span className="tag">
             {ta ? "மாதிரி தரவு" : "Campus demo"} · {v?.mode || "connecting"}
           </span>
-          <small>
-            {v && date(v.ts)} IST ·{" "}
-            {ta ? "சரிபார்க்கப்பட்ட நேரடி இணைப்பு இல்லை" : "No verified campus feed"}
-          </small>
+          <small>{v && date(v.ts)} IST</small>
         </div>
         <div className="flex gap-1" role="group" aria-label="Language toggle">
           {(["en", "ta"] as const).map((code) => (
@@ -307,8 +304,7 @@ function Verify({ user, msg, refresh, data }: Props) {
                 : "Faculty details"}
           </h2>
           <p className="notice">
-            Fictional data only. Real ID uploads are disabled. Use DEMO-
-            references and a phone number starting with 000.
+            Demo only · Use DEMO- IDs and 000 phone numbers.
           </p>
           <div className="campus-grid">
             <label>
@@ -456,10 +452,7 @@ function Reserve({ data, user, msg, refresh }: Props) {
         <h2>
           {p.kind === "two" ? "Two-wheeler" : "Four-wheeler"} · {p.plate}
         </h2>
-        <p>
-          Demo only · Times use India Standard Time. Availability is checked
-          again when you submit.
-        </p>
+        <p>Times in IST</p>
         <div className="campus-grid">
           <label>
             Arrival
@@ -480,7 +473,7 @@ function Reserve({ data, user, msg, refresh }: Props) {
             </select>
           </label>
           {active.capacity ? (
-            <p>Unmarked area · Reserve one place without a bay number.</p>
+            <p>Unmarked zone</p>
           ) : (
             <label>
               Bay

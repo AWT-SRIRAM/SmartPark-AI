@@ -160,7 +160,6 @@ export default function Admin({
               Export CSV
             </button>
           </div>
-          <p>Occupancy by zone and data source · unrestricted spaces</p>
           <table>
             <thead>
               <tr>
@@ -430,9 +429,6 @@ export default function Admin({
             )}
             {section === "Cameras" && (
               <>
-                <p>
-                  One source per zone. Saving replaces the source for that zone.
-                </p>
                 <label>
                   Source
                   <select name="source" defaultValue={camera?.source}>
@@ -528,10 +524,6 @@ export default function Admin({
                 >
                   Clear points
                 </button>
-                <small>
-                  Click at least three corners in order on the reference image
-                  after clearing.
-                </small>
               </>
             )}
             <button className="primary">Save record</button>

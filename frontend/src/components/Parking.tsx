@@ -201,7 +201,6 @@ export function Suggestion({ data }: { data: Data }) {
             " m from gate"
           : "Try another zone or vehicle type."}
       </p>
-      <small>Guidance only. No space is reserved.</small>
     </section>
   );
 }

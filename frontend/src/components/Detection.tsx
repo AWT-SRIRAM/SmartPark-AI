@@ -110,10 +110,6 @@ export default function Detection({
   return (
     <section className="panel stack">
       <h2>Camera detection</h2>
-      <p>
-        Only use authorized footage. Samples go to the Hugging Face Space. Align
-        polygons and enable the matching source before scanning.
-      </p>
       <select
         aria-label="Detection zone"
         value={zone}

@@ -347,8 +347,7 @@ export function PsgcasMap({ data }: { data: Data }) {
         )}
       </svg>
 
-      <div className="mt-1.5 flex flex-wrap justify-between gap-2 text-[11px] opacity-75">
-        <span>Click any zone to jump to its bays · Overflow: Z1 → Z2, Z3 → Z4</span>
+      <div className="mt-1.5 flex justify-end text-[11px] opacity-75">
         <span>© OpenStreetMap</span>
       </div>
     </div>
