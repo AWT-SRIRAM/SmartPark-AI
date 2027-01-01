@@ -100,6 +100,8 @@ async function account(role) {
 const one = await account("student"),
   two = await account("faculty"),
   g = await account("guest");
+await call(one, "reserve", { ...booking, zone: "Z3", slot: "Z301" }, 403);
+await call(g, "reserve", { ...booking, zone: "Z3", slot: "Z301" }, 403);
 await call(s, "reviews", null, 403);
 await call(one, "reviews", null, 403);
 await call(one, "staff/monitor", null, 403);
@@ -112,7 +114,7 @@ assert.deepEqual(attempts.map((x) => x[0]).sort(), [201, 409]);
 const index = attempts.findIndex(([code]) => code === 201),
   winner = [one, two][index],
   id = attempts[index][1].id;
-await call(winner, "reserve", { ...booking, slot: "A02" }, 409);
+await call(winner, "reserve", { ...booking, slot: "Z102" }, 409);
 const pass = await call(winner, "pass/" + id);
 const payload = JSON.parse(Buffer.from(pass.token.split(".")[1], "base64url"));
 assert.deepEqual(Object.keys(payload).sort(), ["exp", "iss", "jti", "sub"]);

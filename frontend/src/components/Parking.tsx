@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PsgcasMap } from "./PsgcasMap";
 import {
   CarFront,
   Bike,
@@ -77,12 +78,13 @@ export function Lot({ data, admin }: { data: Data; admin: boolean }) {
             )}
           </div>
         </div>
+        <PsgcasMap data={data} />
         {data.zones.map((z) => {
           const slots = data.slots.filter((s) => s.zone === z.id);
           if (z.capacity)
             return (
-              <div className="notice mt-4" key={z.id}>
-                {z.name} ·{" "}
+              <div className="notice mt-4" id={"zone-" + z.id} key={z.id}>
+                {z.id} · {z.name} ·{" "}
                 {z.emergency
                   ? "Emergency access"
                   : !z.seen ||
@@ -90,13 +92,15 @@ export function Lot({ data, admin }: { data: Data; admin: boolean }) {
                     ? "Unknown"
                     : z.measured + " detected / " + z.capacity + " places"}{" "}
                 · {z.audience}
+                {z.overflow_to ? " · → " + z.overflow_to : ""}
               </div>
             );
           if (!slots.length) return null;
           return (
-            <div key={z.id} className="zone">
+            <div key={z.id} id={"zone-" + z.id} className="zone">
               <h3>
                 <MapPin size={16} /> {z.id} · {z.name}
+                {z.overflow_to ? ` · → ${z.overflow_to}` : ""}
                 <small className="ml-auto">
                   {
                     slots.filter(

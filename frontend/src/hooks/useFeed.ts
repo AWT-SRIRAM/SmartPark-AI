@@ -20,6 +20,7 @@ export type Zone = {
   region: string;
   measured: number | null;
   seen: number | null;
+  overflow_to?: string | null;
 };
 export type Slot = {
   id: string;

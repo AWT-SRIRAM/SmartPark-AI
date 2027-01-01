@@ -54,7 +54,14 @@ type Board = {
     unmarked: boolean;
     audience: string;
     surveyed: number;
+    overflow_to?: string | null;
   }[];
+};
+const ZONE_TA: Record<string, string> = {
+  Z1: "பிரதான வாயில் அருகே",
+  Z2: "எல்-பிளாக் பின்புறம்",
+  Z3: "க்யூ-பிளாக் நிலத்தடி",
+  Z4: "உடற்பயிற்சிக் கூடம் / என்-பிளாக்",
 };
 const url = "/api/campus/";
 const date = (t: number) =>
@@ -99,7 +106,9 @@ function useResource<T>(route: string, version = 0) {
 }
 export function Entrance({ embedded = false }: { embedded?: boolean }) {
   const [version, tick] = useState(0);
+  const [lang, setLang] = useState<"en" | "ta">("en");
   const { value: v, error } = useResource<Board>("/entrance", version);
+  const ta = lang === "ta";
   useEffect(() => {
     const timer = setTimeout(() => tick((n) => n + 1), (v?.poll || 15) * 1000);
     return () => clearTimeout(timer);
@@ -108,35 +117,89 @@ export function Entrance({ embedded = false }: { embedded?: boolean }) {
     <section className={embedded ? "stack" : "entrance stack"}>
       {!embedded && (
         <div className="pagehead">
-          <h1>PSGCAS · Parking at the gate</h1>
+          <h1>
+            {ta
+              ? "PSGCAS · வாயில் வாகன நிறுத்தம்"
+              : "PSGCAS · Parking at the gate"}
+          </h1>
           <Link className="textlink" to="/">
-            Dashboard
+            {ta ? "முகப்பு" : "Dashboard"}
           </Link>
         </div>
       )}
-      <div className="flex flex-wrap gap-3 items-center">
-        <span className="tag">Campus demo · {v?.mode || "connecting"}</span>
-        <small>{v && date(v.ts)} IST · No verified campus feed</small>
+      <div className="flex flex-wrap gap-3 items-center justify-between">
+        <div className="flex flex-wrap gap-3 items-center">
+          <span className="tag">
+            {ta ? "மாதிரி தரவு" : "Campus demo"} · {v?.mode || "connecting"}
+          </span>
+          <small>
+            {v && date(v.ts)} IST ·{" "}
+            {ta ? "சரிபார்க்கப்பட்ட நேரடி இணைப்பு இல்லை" : "No verified campus feed"}
+          </small>
+        </div>
+        <div className="flex gap-1" role="group" aria-label="Language toggle">
+          {(["en", "ta"] as const).map((code) => (
+            <button
+              key={code}
+              type="button"
+              aria-pressed={lang === code}
+              onClick={() => setLang(code)}
+              className="btn secondary"
+              style={{
+                padding: "4px 10px",
+                minHeight: "32px",
+                opacity: lang === code ? 1 : 0.65,
+              }}
+            >
+              {code === "en" ? "EN" : "தமிழ்"}
+            </button>
+          ))}
+        </div>
       </div>
       {error ? (
-        <p role="alert">Connection lost. Counts hidden until refresh.</p>
+        <p role="alert">
+          {ta
+            ? "இணைப்பு துண்டிக்கப்பட்டது. புதுப்பிக்கும் வரை எண்ணிக்கை மறைக்கப்பட்டுள்ளது."
+            : "Connection lost. Counts hidden until refresh."}
+        </p>
       ) : (
         <div className="campus-grid">
           {v?.zones.map((z) => (
             <section className="panel" key={z.id}>
               <h3>
-                {z.id} · {z.name}
+                {z.id} · {ta ? ZONE_TA[z.id] || z.name : z.name}
               </h3>
               <strong className="bigcount">
                 {z.emergency
-                  ? "Keep clear"
+                  ? ta
+                    ? "அவசர வழி"
+                    : "Keep clear"
                   : z.free === null
-                    ? "Unknown"
-                    : z.free + " free"}
+                    ? ta
+                      ? "தெரியவில்லை"
+                      : "Unknown"
+                    : ta
+                      ? z.free + " காலி"
+                      : z.free + " free"}
               </strong>
               <p>
-                {z.capacity} {z.unmarked ? "two-wheeler places" : "public bays"}{" "}
-                · {z.audience}
+                {z.capacity}{" "}
+                {ta
+                  ? z.unmarked
+                    ? "இருசக்கர இடங்கள்"
+                    : "இடங்கள்"
+                  : z.unmarked
+                    ? "two-wheeler places"
+                    : "public bays"}{" "}
+                ·{" "}
+                {ta
+                  ? z.audience === "faculty"
+                    ? "ஆசிரியர் மட்டும்"
+                    : "அனைவருக்கும்"
+                  : z.audience}
+                {z.overflow_to
+                  ? ` · ${ta ? "மாற்று" : "Overflow"} → ${z.overflow_to}`
+                  : ""}
               </p>
             </section>
           ))}

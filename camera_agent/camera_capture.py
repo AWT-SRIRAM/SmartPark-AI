@@ -1,16 +1,43 @@
 """Run only with authorization. Local camera address and token never enter frame payloads."""
 
 import base64
+import json
 import os
 import time
 from collections import deque
 from urllib.parse import urlsplit
 
 import cv2
+import numpy as np
 import requests
 
 
-def encode(frame):
+def load_privacy_masks():
+    """Load normalized [0..1] polygon masks from PRIVACY_MASKS_JSON env var."""
+    raw = os.getenv("PRIVACY_MASKS_JSON", "[]")
+    data = json.loads(raw)
+    return data if isinstance(data, list) else []
+
+
+def apply_privacy_masks(frame, masks):
+    """Black out public roads and pedestrian walkways before JPEG encoding."""
+    if not masks:
+        return frame
+    h, w = frame.shape[:2]
+    masked = frame.copy()
+    for poly in masks:
+        if not isinstance(poly, list) or len(poly) < 3:
+            continue
+        pts = np.rint(np.asarray(poly, dtype=np.float32) * [w - 1, h - 1]).astype(
+            np.int32
+        )
+        cv2.fillPoly(masked, [pts], color=(0, 0, 0))
+    return masked
+
+
+def encode(frame, masks=None):
+    if masks:
+        frame = apply_privacy_masks(frame, masks)
     h, w = frame.shape[:2]
     scale = min(1, 960 / max(h, w))
     image = cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
@@ -33,6 +60,7 @@ def main():
     key = os.environ["CAMERA_KEY"]
     zone = os.environ["PARKING_ZONE"]
     delay = max(5, min(120, int(os.getenv("SAMPLE_SECONDS", "15"))))
+    privacy_masks = load_privacy_masks()
     frames = deque(maxlen=3)
     cap = None
     try:
@@ -50,7 +78,7 @@ def main():
                     frames.clear()
                     print("Camera offline. Readings will expire.")
                 else:
-                    frames.append(encode(frame))
+                    frames.append(encode(frame, privacy_masks))
                     result = requests.post(
                         endpoint + "/agent",
                         headers={"Authorization": "Bearer " + key},

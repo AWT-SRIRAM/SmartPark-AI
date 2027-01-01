@@ -26,7 +26,7 @@ const getSettings = async (db: D1Database) =>
     >())!;
 const statements = (db: D1Database) => ({
   slots:
-    db.prepare(`SELECT z.id,z.name,z.audience,z.emergency,z.capacity,z.surveyed,z.measured,z.seen,
+    db.prepare(`SELECT z.id,z.name,z.audience,z.emergency,z.capacity,z.surveyed,z.measured,z.seen,z.overflow_to,
  (SELECT count(*) FROM parking_slots WHERE zone=z.id AND restricted=0) bays,
  (SELECT count(*) FROM parking_slots WHERE zone=z.id AND restricted=0 AND status!='unknown' AND updated>=unixepoch()-max(90,c.interval*3)) known,
  (SELECT count(*) FROM parking_slots s WHERE zone=z.id AND restricted=0 AND status='available' AND updated>=unixepoch()-max(90,c.interval*3)
@@ -56,6 +56,7 @@ export const board: Handler<Env> = async (c) => {
       blocked: number;
       audience: string;
       surveyed: number;
+      overflow_to: string | null;
     }>()
   ).results;
   return c.json({
@@ -67,6 +68,7 @@ export const board: Handler<Env> = async (c) => {
       name: r.name,
       audience: r.audience,
       surveyed: r.surveyed,
+      overflow_to: r.overflow_to ?? null,
       capacity: r.capacity || r.bays,
       emergency: !!r.emergency,
       blocked: r.capacity
@@ -181,6 +183,92 @@ app.post("/reserve", limit, async (c) => {
   )
     return fail(400, "Outside campus hours (IST)");
   await simulate(db, cfg);
+  const requested = await db
+    .prepare(
+      "SELECT id,audience,capacity,overflow_to,emergency,measured,seen FROM parking_zones WHERE id=?",
+    )
+    .bind(b.zone)
+    .first<{
+      id: string;
+      audience: string;
+      capacity: number;
+      overflow_to: string | null;
+      emergency: number;
+      measured: number | null;
+      seen: number | null;
+    }>();
+  if (!requested) return fail(404, "Zone not found");
+  if (requested.audience !== "all" && requested.audience !== u.role) {
+    return fail(
+      403,
+      requested.audience === "faculty"
+        ? `Faculty-only parking zone (${requested.id})`
+        : `Zone ${requested.id} restricted to ${requested.audience}`,
+    );
+  }
+  let targetZone = b.zone;
+  let targetSlot = b.slot;
+  let redirectedFrom: string | null = null;
+  if (requested.overflow_to && !requested.emergency) {
+    const ttl = Math.max(90, cfg.interval * 3);
+    const overflow = await db
+      .prepare(
+        "SELECT id,audience,capacity,emergency,measured,seen FROM parking_zones WHERE id=?",
+      )
+      .bind(requested.overflow_to)
+      .first<{
+        id: string;
+        audience: string;
+        capacity: number;
+        emergency: number;
+        measured: number | null;
+        seen: number | null;
+      }>();
+    const canOverflow =
+      overflow &&
+      !overflow.emergency &&
+      (overflow.audience === "all" || overflow.audience === u.role);
+    if (canOverflow && targetSlot === null && requested.capacity > 0) {
+      const primaryFull =
+        requested.seen !== null &&
+        t - requested.seen <= ttl &&
+        requested.measured !== null &&
+        requested.measured >= requested.capacity;
+      if (
+        primaryFull &&
+        overflow.capacity > 0 &&
+        overflow.seen !== null &&
+        t - overflow.seen <= ttl &&
+        (overflow.measured ?? overflow.capacity) < overflow.capacity
+      ) {
+        targetZone = overflow.id;
+        redirectedFrom = requested.id;
+      }
+    } else if (canOverflow && requested.capacity === 0) {
+      const freeInPrimary = await db
+        .prepare(
+          `SELECT count(*) n FROM parking_slots s WHERE s.zone=? AND s.vehicle=? AND s.restricted=0 AND s.status='available' AND s.updated>=?
+           AND NOT EXISTS(SELECT 1 FROM open_bookings r WHERE r.slot=s.id AND r.start<? AND (r.finish>? OR r.status IN ('inside','leaving')))`,
+        )
+        .bind(requested.id, t - ttl, b.finish, b.start)
+        .first<number>("n");
+      if (freeInPrimary === 0 && overflow.capacity === 0) {
+        const altBay = await db
+          .prepare(
+            `SELECT s.id FROM parking_slots s WHERE s.zone=? AND s.vehicle=? AND s.restricted=0 AND s.status='available' AND s.updated>=?
+             AND NOT EXISTS(SELECT 1 FROM open_bookings r WHERE r.slot=s.id AND r.start<? AND (r.finish>? OR r.status IN ('inside','leaving')))
+             ORDER BY s.id LIMIT 1`,
+          )
+          .bind(overflow.id, b.kind, t - ttl, b.finish, b.start)
+          .first<{ id: string }>();
+        if (altBay) {
+          targetZone = overflow.id;
+          targetSlot = altBay.id;
+          redirectedFrom = requested.id;
+        }
+      }
+    }
+  }
   const id = crypto.randomUUID(),
     status = u.role === "guest" ? "pending" : "approved";
   const r = await db
@@ -190,8 +278,8 @@ app.post("/reserve", limit, async (c) => {
     .bind(
       id,
       b.kind,
-      b.zone,
-      b.slot,
+      targetZone,
+      targetSlot,
       b.start,
       b.finish,
       Math.min(b.finish, b.start + cfg.grace * 60),
@@ -200,7 +288,10 @@ app.post("/reserve", limit, async (c) => {
     )
     .run();
   if (!r.meta.changes) return fail(403, "Complete verification first");
-  return c.json({ id, status }, 201);
+  return c.json(
+    { id, status, zone: targetZone, slot: targetSlot, redirectedFrom },
+    201,
+  );
 });
 app.post("/decision", async (c) => {
   const b = z
