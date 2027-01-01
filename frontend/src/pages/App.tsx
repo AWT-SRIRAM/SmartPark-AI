@@ -1,7 +1,7 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { BrandLogo } from "../components/Logo";
 import {
-  ParkingSquare,
   Sun,
   Moon,
   Menu,
@@ -39,12 +39,7 @@ import {
 } from "lucide-react";
 
 function Brand() {
-  return (
-    <div className="brand">
-      <ParkingSquare size={33} />
-      PSGCAS <span>Park</span>
-    </div>
-  );
+  return <BrandLogo size={34} />;
 }
 function Vehicle({ value }: { value: string }) {
   return (

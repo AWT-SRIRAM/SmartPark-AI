@@ -146,20 +146,32 @@ label textarea {
 }
 .brand {
   color: white;
-  letter-spacing: -0.8px;
-  font-size: 22px;
+  letter-spacing: -0.6px;
+  font-size: 20px;
   font-weight: 750;
-  gap: 8px;
+  gap: 10px;
+  white-space: nowrap;
 }
-.brand span,
+.brand > span {
+  color: white;
+  margin-left: 0;
+}
+.brand b,
 .intro span {
   color: #61e8bc;
+  font-weight: 750;
 }
-.brand span {
-  margin-left: -4px;
+.brand-auto {
+  color: var(--ink);
 }
-.brand svg {
-  color: #65edc2;
+.brand-auto > span {
+  color: var(--ink);
+}
+.brand-auto b {
+  color: #059669;
+}
+.dark .brand-auto b {
+  color: #61e8bc;
 }
 .login {
   display: grid;

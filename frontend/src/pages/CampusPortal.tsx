@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
+import { BrandLogo } from "../components/Logo";
 import { api } from "../api/client";
 import type { Data, User } from "../hooks/useFeed";
 
@@ -117,11 +118,14 @@ export function Entrance({ embedded = false }: { embedded?: boolean }) {
     <section className={embedded ? "stack" : "entrance stack"}>
       {!embedded && (
         <div className="pagehead">
-          <h1>
-            {ta
-              ? "PSGCAS · வாயில் வாகன நிறுத்தம்"
-              : "PSGCAS · Parking at the gate"}
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <BrandLogo surface="auto" size={34} />
+            <h1>
+              {ta
+                ? "வாயில் வாகன நிறுத்தம்"
+                : "Parking at the gate"}
+            </h1>
+          </div>
           <Link className="textlink" to="/">
             {ta ? "முகப்பு" : "Dashboard"}
           </Link>
