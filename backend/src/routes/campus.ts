@@ -182,7 +182,8 @@ app.post("/reserve", limit, async (c) => {
     (b.start < day + cfg.opens * 3600 || b.finish > day + cfg.closes * 3600)
   )
     return fail(400, "Outside campus hours (IST)");
-  await simulate(db, cfg);
+  // Only tick simulation if readings are near expiry; avoid re-rolling the bay the user just picked.
+  if (t - cfg.tick > 75) await simulate(db, cfg);
   const requested = await db
     .prepare(
       "SELECT id,audience,capacity,overflow_to,emergency,measured,seen FROM parking_zones WHERE id=?",

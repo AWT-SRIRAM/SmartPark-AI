@@ -73,6 +73,12 @@ const date = (t: number) =>
   });
 const seconds = (v: FormDataEntryValue | null) =>
   Date.parse(v + "+05:30") / 1000;
+const istInput = (offsetMin: number) => {
+  const step = 5 * 60_000;
+  const ms = Math.ceil((Date.now() + offsetMin * 60_000) / step) * step;
+  const ist = new Date(ms + 19_800_000);
+  return ist.toISOString().slice(0, 16);
+};
 const form = (e: FormEvent<HTMLFormElement>) => {
   e.preventDefault();
   return new FormData(e.currentTarget);
@@ -407,6 +413,10 @@ function Verify({ user, msg, refresh, data }: Props) {
 function Reserve({ data, user, msg, refresh }: Props) {
   const { value: p, error } = useResource<Profile | null>("profile", data.ts);
   const [zone, select] = useState(""),
+    [slot, pickSlot] = useState(""),
+    [formError, setFormError] = useState(""),
+    [startDefault] = useState(() => istInput(15)),
+    [finishDefault] = useState(() => istInput(75)),
     [busy, wait] = useState(false);
   if (error) return <p role="alert">{error}</p>;
   if (p === undefined) return <p>Checking eligibility…</p>;
@@ -436,17 +446,22 @@ function Reserve({ data, user, msg, refresh }: Props) {
       !s.restricted &&
       s.status === "available",
   );
+  const effectiveSlot = choices.some((s) => s.id === slot)
+    ? slot
+    : choices[0]?.id || "";
+  const slotReset = Boolean(slot && !choices.some((s) => s.id === slot));
   return (
     <div className="stack">
       <form
         className="panel stack"
         onSubmit={async (e) => {
           const f = form(e);
+          setFormError("");
           wait(true);
           try {
             await post("reserve", {
               zone: active.id,
-              slot: active.capacity ? null : f.get("slot"),
+              slot: active.capacity ? null : effectiveSlot,
               kind: p.kind,
               start: seconds(f.get("start")),
               finish: seconds(f.get("finish")),
@@ -454,7 +469,9 @@ function Reserve({ data, user, msg, refresh }: Props) {
             refresh();
             location.hash = "/bookings";
           } catch (e) {
-            msg(message(e));
+            const text = message(e);
+            setFormError(text);
+            msg(text);
           } finally {
             wait(false);
           }
@@ -464,21 +481,38 @@ function Reserve({ data, user, msg, refresh }: Props) {
           {p.kind === "two" ? "Two-wheeler" : "Four-wheeler"} · {p.plate}
         </h2>
         <p>Times in IST</p>
-        <div className="campus-grid">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label>
             Arrival
-            <input name="start" type="datetime-local" required />
+            <input
+              name="start"
+              type="datetime-local"
+              defaultValue={startDefault}
+              required
+            />
           </label>
           <label>
             Departure
-            <input name="finish" type="datetime-local" required />
+            <input
+              name="finish"
+              type="datetime-local"
+              defaultValue={finishDefault}
+              required
+            />
           </label>
           <label>
             Zone
-            <select value={active.id} onChange={(e) => select(e.target.value)}>
+            <select
+              value={active.id}
+              onChange={(e) => {
+                select(e.target.value);
+                pickSlot("");
+                setFormError("");
+              }}
+            >
               {zones.map((z) => (
                 <option value={z.id} key={z.id}>
-                  {z.name}
+                  {z.id} · {z.name}
                 </option>
               ))}
             </select>
@@ -488,8 +522,17 @@ function Reserve({ data, user, msg, refresh }: Props) {
           ) : (
             <label>
               Bay
-              <select key={active.id} name="slot" required>
-                <option value="">Select a bay</option>
+              <select
+                key={active.id}
+                name="slot"
+                value={effectiveSlot}
+                onChange={(e) => {
+                  pickSlot(e.target.value);
+                  setFormError("");
+                }}
+                required
+              >
+                {!choices.length && <option value="">No open bays right now</option>}
                 {choices.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.id}
@@ -500,6 +543,12 @@ function Reserve({ data, user, msg, refresh }: Props) {
             </label>
           )}
         </div>
+        {slotReset && (
+          <p role="status">
+            Previous bay changed on live refresh — selected {effectiveSlot || "none"}.
+          </p>
+        )}
+        {formError && <p role="alert">{formError}</p>}
         <button
           className="primary"
           disabled={busy || (!active.capacity && !choices.length)}
@@ -646,6 +695,10 @@ function Bookings({ user, msg, data, refresh }: Props) {
   async function action(b: Booking, action: string) {
     try {
       if (action === "pass") {
+        if (pass?.id === b.id) {
+          show(undefined);
+          return;
+        }
         show({ id: b.id, ...(await read<{ token: string }>("pass/" + b.id)) });
         return;
       }
@@ -676,7 +729,7 @@ function Bookings({ user, msg, data, refresh }: Props) {
           Find a bay or zone
           <input
             value={filter}
-            placeholder="A01"
+            placeholder="Z101"
             onChange={(e) => search(e.target.value.toUpperCase())}
           />
         </label>
@@ -695,7 +748,18 @@ function Bookings({ user, msg, data, refresh }: Props) {
             <section key={b.id} className="panel stack">
               <h2>
                 {b.slot || "Zone " + b.zone}{" "}
-                <span className="tag">{b.status}</span>
+                <span
+                  className="tag"
+                  style={
+                    b.status === "approved" || b.status === "inside"
+                      ? { background: "#dcfce7", color: "#166534" }
+                      : b.status === "cancelled" || b.status === "rejected" || b.status === "expired"
+                        ? { background: "var(--line)", color: "var(--muted)" }
+                        : undefined
+                  }
+                >
+                  {b.status}
+                </span>
               </h2>
               <p>
                 {date(b.start)} – {date(b.finish)} IST · {b.kind}-wheeler
@@ -720,7 +784,10 @@ function Bookings({ user, msg, data, refresh }: Props) {
                 )}
                 {!staff &&
                   b.status === "approved" &&
-                  button("pass", "Show QR pass")}
+                  button(
+                    "pass",
+                    pass?.id === b.id ? "Hide QR pass" : "Show QR pass",
+                  )}
                 {["pending", "approved"].includes(b.status) &&
                   button("cancelled", "Cancel booking")}
                 {staff && b.status === "inside" && (
