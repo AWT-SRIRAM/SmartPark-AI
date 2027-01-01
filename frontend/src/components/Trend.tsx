@@ -65,6 +65,7 @@ export default function Trend({ history }: { history: Sample[] }) {
                 stroke="#4770ff"
                 fill="url(#fill)"
                 strokeWidth={3}
+                isAnimationActive={false}
               />
             </AreaChart>
           </ResponsiveContainer>

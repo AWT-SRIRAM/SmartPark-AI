@@ -135,22 +135,26 @@ export function Entrance({ embedded = false }: { embedded?: boolean }) {
           <small>{v && date(v.ts)} IST</small>
         </div>
         <div className="flex gap-1" role="group" aria-label="Language toggle">
-          {(["en", "ta"] as const).map((code) => (
-            <button
-              key={code}
-              type="button"
-              aria-pressed={lang === code}
-              onClick={() => setLang(code)}
-              className="btn secondary"
-              style={{
-                padding: "4px 10px",
-                minHeight: "32px",
-                opacity: lang === code ? 1 : 0.65,
-              }}
-            >
-              {code === "en" ? "EN" : "தமிழ்"}
-            </button>
-          ))}
+          {(["en", "ta"] as const).map((code) => {
+            const active = lang === code;
+            return (
+              <button
+                key={code}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setLang(code)}
+                className="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+                style={{
+                  minHeight: "32px",
+                  background: active ? "#2563eb" : "transparent",
+                  color: active ? "#ffffff" : "var(--muted)",
+                  border: active ? "1px solid #2563eb" : "1px solid var(--line)",
+                }}
+              >
+                {code === "en" ? "EN" : "தமிழ்"}
+              </button>
+            );
+          })}
         </div>
       </div>
       {error ? (
@@ -160,9 +164,12 @@ export function Entrance({ embedded = false }: { embedded?: boolean }) {
             : "Connection lost. Counts hidden until refresh."}
         </p>
       ) : (
-        <div className="campus-grid">
+        <div className="campus-grid items-stretch">
           {v?.zones.map((z) => (
-            <section className="panel" key={z.id}>
+            <section
+              className="panel flex h-full flex-col justify-between gap-2"
+              key={z.id}
+            >
               <h3>
                 {z.id} · {ta ? ZONE_TA[z.id] || z.name : z.name}
               </h3>

@@ -33,7 +33,7 @@ const statements = (db: D1Database) => ({
  AND NOT EXISTS(SELECT 1 FROM open_bookings r WHERE r.slot=s.id AND r.start<=unixepoch())) free,
  (SELECT count(*) FROM open_bookings WHERE zone=z.id AND start<=unixepoch() AND status IN ('approved','pending')) holds,
  (SELECT count(*) FROM open_bookings WHERE zone=z.id AND start<=unixepoch() AND status IN ('inside','leaving')) present,
- (SELECT count(*) FROM parking_slots WHERE zone=z.id AND status='occupied' AND updated>=unixepoch()-max(90,c.interval*3)) blocked
+ (SELECT count(*) FROM parking_slots WHERE zone=z.id AND restricted=0 AND status='occupied' AND updated>=unixepoch()-max(90,c.interval*3)) blocked
  FROM parking_zones z,system_settings c ORDER BY z.id`),
 });
 export const board: Handler<Env> = async (c) => {

@@ -1,4 +1,17 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+.osm-campus { fill: #ecfdf5; stroke: #cbd5e1; }
+.osm-avinashi { stroke: #475569; }
+.osm-road { stroke: #cbd5e1; }
+.osm-pitch { fill: #bbf7d0; fill-opacity: 0.55; stroke: #22c55e; stroke-opacity: 0.4; }
+.osm-building { fill: #e2e8f0; stroke: #94a3b8; }
+.osm-label { fill: #334155; }
+.dark .osm-campus { fill: #0f172a; stroke: #334155; }
+.dark .osm-avinashi { stroke: #1e293b; }
+.dark .osm-road { stroke: #334155; }
+.dark .osm-pitch { fill: #064e3b; fill-opacity: 0.55; stroke: #047857; stroke-opacity: 0.6; }
+.dark .osm-building { fill: #1e293b; stroke: #475569; }
+.dark .osm-label { fill: #cbd5e1; }
 :root {
   font-family: Inter, "Segoe UI", sans-serif;
   --bg: #f4f6fa;

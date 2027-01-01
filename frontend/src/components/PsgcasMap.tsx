@@ -15,8 +15,8 @@ const ZONE_OSM_POLY: Record<
   Z2: {
     points:
       psgcasMapData.parking.find((p) => p.id === 1552990591)?.points ?? "",
-    pinX: 520,
-    pinY: 244,
+    pinX: 524,
+    pinY: 248,
   },
   Z3: {
     points:
@@ -27,14 +27,14 @@ const ZONE_OSM_POLY: Record<
   Z4: {
     points:
       psgcasMapData.parking.find((p) => p.id === 865705458)?.points ?? "",
-    pinX: 274,
-    pinY: 171,
+    pinX: 278,
+    pinY: 160,
   },
 };
 
 const BUILDING_LABELS: Record<
   number,
-  { text: string; short?: string; fontSize?: number }
+  { text: string; short?: string; dy?: number; fontSize?: number }
 > = {
   865705428: { text: "C-Block (Admin)", short: "C-Block", fontSize: 7.5 },
   865705453: { text: "A-Block", fontSize: 7.5 },
@@ -43,7 +43,7 @@ const BUILDING_LABELS: Record<
   865705476: { text: "F-Block", fontSize: 7.5 },
   1429335693: { text: "G-Block", fontSize: 7.5 },
   865705478: { text: "Library (I)", fontSize: 7 },
-  865705456: { text: "N-Block / Gym", short: "Gym", fontSize: 6.5 },
+  865705456: { text: "Gym", dy: 12, fontSize: 6.2 },
   865705479: { text: "Indoor (R)", fontSize: 6.5 },
   865705433: { text: "L / Maint.", fontSize: 6.2 },
   1429001829: { text: "Brahmam Hall", fontSize: 6.2 },
@@ -105,7 +105,7 @@ export function PsgcasMap({ data }: { data: Data }) {
 
       <svg
         viewBox={zoom === "core" ? "148 56 436 330" : "116 20 568 524"}
-        className="h-auto w-full rounded-lg bg-slate-100 dark:bg-slate-950"
+        className="osm-map h-auto w-full rounded-lg bg-slate-100 dark:bg-slate-950"
         role="img"
         aria-label="OpenStreetMap layout of PSG College of Arts and Science showing zones Z1 to Z4 and overflow routing"
       >
@@ -136,8 +136,7 @@ export function PsgcasMap({ data }: { data: Data }) {
 
         <polygon
           points={psgcasMapData.campusBoundary}
-          fill="#ecfdf5"
-          stroke="#cbd5e1"
+          className="osm-campus"
           strokeWidth="1.5"
         />
 
@@ -146,7 +145,7 @@ export function PsgcasMap({ data }: { data: Data }) {
             key={seg.id}
             points={seg.pts}
             fill="none"
-            stroke="#475569"
+            className="osm-avinashi"
             strokeWidth="14"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -169,7 +168,7 @@ export function PsgcasMap({ data }: { data: Data }) {
             key={i}
             points={pts}
             fill="none"
-            stroke="#cbd5e1"
+            className="osm-road"
             strokeWidth="4.2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -180,10 +179,7 @@ export function PsgcasMap({ data }: { data: Data }) {
           <polygon
             key={p.id}
             points={p.points}
-            fill="#bbf7d0"
-            fillOpacity="0.55"
-            stroke="#22c55e"
-            strokeOpacity="0.4"
+            className="osm-pitch"
             strokeWidth="1"
           />
         ))}
@@ -196,16 +192,15 @@ export function PsgcasMap({ data }: { data: Data }) {
               <g key={b.id}>
                 <polygon
                   points={b.points}
-                  fill="#e2e8f0"
-                  stroke="#94a3b8"
+                  className="osm-building"
                   strokeWidth="0.8"
                 />
                 {lbl && (
                   <text
                     x={b.center[0]}
-                    y={b.center[1] + 2}
+                    y={b.center[1] + (lbl.dy ?? 2)}
                     textAnchor="middle"
-                    fill="#334155"
+                    className="osm-label"
                     fontWeight="600"
                     style={{ fontSize: `${lbl.fontSize ?? 6.5}px` }}
                   >
