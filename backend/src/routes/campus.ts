@@ -250,7 +250,7 @@ app.post("/reserve", limit, async (c) => {
           `SELECT count(*) n FROM parking_slots s WHERE s.zone=? AND s.vehicle=? AND s.restricted=0 AND s.status='available' AND s.updated>=?
            AND NOT EXISTS(SELECT 1 FROM open_bookings r WHERE r.slot=s.id AND r.start<? AND (r.finish>? OR r.status IN ('inside','leaving')))`,
         )
-        .bind(requested.id, t - ttl, b.finish, b.start)
+        .bind(requested.id, b.kind, t - ttl, b.finish, b.start)
         .first<number>("n");
       if (freeInPrimary === 0 && overflow.capacity === 0) {
         const altBay = await db
