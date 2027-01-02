@@ -174,7 +174,13 @@ export function Entrance({ embedded = false }: { embedded?: boolean }) {
             : "Connection lost. Counts hidden until refresh."}
         </p>
       ) : (
-        <div className="campus-grid items-stretch">
+        <div
+          className={
+            embedded
+              ? "grid grid-cols-1 gap-4 items-stretch sm:grid-cols-2"
+              : "grid grid-cols-1 gap-4 items-stretch sm:grid-cols-2 lg:grid-cols-4"
+          }
+        >
           {v?.zones.map((z) => (
             <section
               className="panel flex h-full flex-col justify-between gap-2"
@@ -782,12 +788,15 @@ function Bookings({ user, msg, data, refresh }: Props) {
                     {button("rejected", "Reject")}
                   </>
                 )}
-                {!staff &&
-                  b.status === "approved" &&
-                  button(
-                    "pass",
-                    pass?.id === b.id ? "Hide QR pass" : "Show QR pass",
-                  )}
+                {!staff && b.status === "approved" && (
+                  <button
+                    className={pass?.id === b.id ? "secondary" : "primary"}
+                    style={{ width: "auto", padding: "10px 16px" }}
+                    onClick={() => action(b, "pass")}
+                  >
+                    {pass?.id === b.id ? "Hide QR pass" : "Show QR pass"}
+                  </button>
+                )}
                 {["pending", "approved"].includes(b.status) &&
                   button("cancelled", "Cancel booking")}
                 {staff && b.status === "inside" && (
@@ -814,6 +823,7 @@ function Bookings({ user, msg, data, refresh }: Props) {
                   />
                   <button
                     className="secondary"
+                    style={{ width: "fit-content" }}
                     onClick={() =>
                       navigator.clipboard
                         .writeText(pass.token)

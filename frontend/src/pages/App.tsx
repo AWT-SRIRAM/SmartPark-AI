@@ -92,24 +92,32 @@ function Login({ login }: { login: (u: User) => void }) {
         <form onSubmit={submit} className="stack">
           <h1>{register ? "Create account" : "Welcome back"}</h1>
           {register && (
-            <label>
+            <label htmlFor="login-name">
               Full name
-              <input required name="name" minLength={2} autoComplete="name" />
+              <input
+                id="login-name"
+                required
+                name="name"
+                minLength={2}
+                autoComplete="name"
+              />
             </label>
           )}
-          <label>
+          <label htmlFor="login-email">
             Email address
             <input
+              id="login-email"
               type="email"
               required
               name="email"
               placeholder="you@college.edu"
-              autoComplete="username"
+              autoComplete="email"
             />
           </label>
-          <label>
+          <label htmlFor="login-password">
             Password
             <input
+              id="login-password"
               type="password"
               required
               name="password"
@@ -121,9 +129,9 @@ function Login({ login }: { login: (u: User) => void }) {
           </label>
           {register && (
             <div className="flex flex-col gap-3 sm:flex-row">
-              <label>
+              <label htmlFor="login-role">
                 Role
-                <select name="role">
+                <select id="login-role" name="role">
                   <option value="student">Student</option>
                   <option value="faculty">Faculty</option>
                   <option value="guest">Guest</option>
@@ -301,61 +309,72 @@ export default function App() {
   if (path === "/entrance") return <Entrance />;
   if (loading) return <div className="loader">Opening SmartPark…</div>;
   if (!user) return <Login login={login} />;
-  const nav = [
-    ["/", "Overview", LayoutGrid],
-    ["/map", "Parking map", Map],
+  type NavItem = readonly [string, string, typeof LayoutGrid];
+  const parkNav: readonly NavItem[] = [
+    ["/", "Home", LayoutGrid],
+    ["/map", "Map", Map],
     ...(!staff
       ? ([
-          ["/verify", "Verification", BadgeCheck],
-          ["/reserve", "Reserve parking", CalendarDays],
+          ["/reserve", "Reserve", CalendarDays],
+          ["/bookings", "Bookings", Ticket],
+          ["/verify", "Verify", BadgeCheck],
         ] as const)
-      : []),
-    [
-      "/bookings",
-      staff ? "Gate & bookings" : "My bookings",
-      staff ? ScanLine : Ticket,
-    ],
-    ...(staff
-      ? ([
-          [
-            "/operations",
-            user.role === "admin" ? "Campus controls" : "Security desk",
-            ShieldCheck,
-          ],
-        ] as const)
-      : []),
-    ...(user.role === "admin"
-      ? ([["/reviews", "Identity review", BadgeCheck]] as const)
-      : []),
-    ["/entrance", "Entrance display", Monitor],
-    ["/forecast", "Demand forecast", ChartSpline],
+      : ([["/bookings", "Gate & bookings", ScanLine]] as const)),
+    ["/entrance", "Gate display", Monitor],
+  ];
+  const insightNav: readonly NavItem[] = [
+    ["/forecast", "Forecast", ChartSpline],
     ["/history", "History", History],
-    ["/notifications", "Notifications", Bell],
+    ["/notifications", "Alerts", Bell],
+  ];
+  const adminNav: readonly NavItem[] = staff
+    ? [
+        [
+          "/operations",
+          user.role === "admin" ? "Operations" : "Security desk",
+          ShieldCheck,
+        ],
+        ...(user.role === "admin"
+          ? ([
+              ["/reviews", "Reviews", BadgeCheck],
+              ["/admin", "Admin", SlidersHorizontal],
+            ] as const)
+          : []),
+      ]
+    : [];
+  const nav: readonly NavItem[] = [
+    ...parkNav,
+    ...insightNav,
+    ...adminNav,
     ["/profile", "Profile", UserRound],
-    ...(user.role === "admin"
-      ? [["/admin", "Administration", SlidersHorizontal] as const]
-      : []),
-  ] as const;
+  ];
   const data = state?.data,
     s = data?.summary;
   const records = state?.history.filter((h) => h.mode === data?.mode) || [];
+  const renderNav = (groupLabel: string, items: readonly NavItem[]) => (
+    <>
+      <small>{groupLabel}</small>
+      {items.map(([url, label, I]) => (
+        <Link
+          className={path === url ? "active" : ""}
+          key={url}
+          to={url}
+          onClick={() => toggle(false)}
+        >
+          <I />
+          {label}
+        </Link>
+      ))}
+    </>
+  );
   return (
     <div className="shell">
       {menu && <div className="overlay" onClick={() => toggle(false)} />}
       <aside className={menu ? "open" : ""}>
         <Brand />
-        <small>WORKSPACE</small>
-        {nav.map(([url, label, I]) => (
-          <Link
-            className={path === url ? "active" : ""}
-            key={url}
-            to={url}
-            onClick={() => toggle(false)}
-          >
-            <I />
-            {label}
-          </Link>
-        ))}
+        {renderNav("PARK", parkNav)}
+        {renderNav("INSIGHTS", insightNav)}
+        {adminNav.length > 0 && renderNav("MANAGE", adminNav)}
         <button
           className="mt-auto"
           onClick={() => {
@@ -420,16 +439,22 @@ export default function App() {
             </div>
           </div>
           {path === "/" && (
-            <div className="notice pagehead">
-              <span>
-                PSG College of Arts & Science ·{" "}
-                {user.role === "security" ? "Security officer" : user.role} demo
-              </span>
+            <div className="quickbar">
               <Link
-                className="textlink"
-                to={staff ? "/operations" : "/bookings"}
+                className="primary"
+                to={staff ? "/operations" : "/reserve"}
               >
-                {staff ? "Open monitoring" : "My bookings"} →
+                {staff ? "Open gate desk" : "Reserve a spot"}
+                <ArrowRight size={16} />
+              </Link>
+              <Link className="secondary" to="/map">
+                Open map
+              </Link>
+              <Link
+                className="secondary"
+                to={user.role === "admin" ? "/reviews" : "/bookings"}
+              >
+                {user.role === "admin" ? "Reviews" : "My bookings"}
               </Link>
             </div>
           )}
@@ -580,60 +605,132 @@ export default function App() {
                 </>
               ) : (
                 <>
-                  {path === "/" && (
-                    <div className="stats">
-                      {(
-                        [
-                          [Grid2x2, "Marked bays", s.total, "blue"],
+                  {path === "/" ? (
+                    <>
+                      <div className="stats">
+                        {(
                           [
-                            CheckCircle2,
-                            "Free · " + s.reserved + " held",
-                            s.available,
-                            "green",
-                          ],
-                          [Car, "Occupied", s.occupied, "red"],
-                          [CircleHelp, "Unknown", s.unknown, "gray"],
-                        ] as const
-                      ).map(([Icon, label, n, color]) => (
-                        <section className="panel metric" key={label}>
-                          <span className={color}>
-                            <Icon />
-                          </span>
-                          <div>
-                            <p>{label}</p>
-                            <strong>{n}</strong>
-                          </div>
+                            [CheckCircle2, "Free · " + s.reserved + " held", s.available, "green"],
+                            [Car, "Occupied", s.occupied, "red"],
+                            [Grid2x2, "Total bays", s.total, "blue"],
+                            [CircleHelp, "Unknown", s.unknown, "gray"],
+                          ] as const
+                        ).map(([Icon, label, n, color]) => (
+                          <section className="panel metric tabular-nums" key={label}>
+                            <span className={color}>
+                              <Icon />
+                            </span>
+                            <div>
+                              <p>{label}</p>
+                              <strong>{n}</strong>
+                            </div>
+                          </section>
+                        ))}
+                      </div>
+
+                      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        {data.zones.map((z) => {
+                          const zSlots = data.slots.filter(
+                            (sl) => sl.zone === z.id && !sl.restricted,
+                          );
+                          const open = z.capacity
+                            ? z.measured === null
+                              ? null
+                              : Math.max(0, z.capacity - z.measured)
+                            : zSlots.every((sl) => sl.stale || sl.status === "unknown")
+                              ? null
+                              : zSlots.filter(
+                                  (sl) => !sl.reserved && sl.status === "available",
+                                ).length;
+                          const total = z.capacity || zSlots.length || 1;
+                          const usedPct =
+                            open === null
+                              ? 0
+                              : Math.min(100, Math.round(((total - open) / total) * 100));
+                          return (
+                            <Link
+                              key={z.id}
+                              to="/map"
+                              onClick={() => Z(z.id)}
+                              className="panel zone-card tabular-nums"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono text-sm font-bold">
+                                  {z.id}
+                                </span>
+                                <span className="zone-pill">
+                                  {z.audience === "faculty" ? "Faculty" : "All"}
+                                </span>
+                              </div>
+                              <p className="mt-1 font-semibold" style={{ color: "var(--ink)" }}>
+                                {z.name}
+                              </p>
+                              <div className="mt-3 flex items-baseline justify-between gap-2">
+                                <strong className="text-2xl">
+                                  {open === null ? "—" : open}
+                                </strong>
+                                <small>
+                                  open / {total}
+                                  {z.overflow_to ? ` · → ${z.overflow_to}` : ""}
+                                </small>
+                              </div>
+                              <div className="zone-bar">
+                                <div style={{ width: `${usedPct}%` }} />
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </section>
+
+                      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                        <div className="stack lg:col-span-5">
+                          <Suggestion data={data} />
+                          <section className="panel stack tabular-nums">
+                            <h3>
+                              Utilization{" "}
+                              <b className="ml-auto">
+                                {s.utilization === null ? "—" : s.utilization + "%"}
+                              </b>
+                            </h3>
+                            <progress value={s.utilization || 0} max="100" />
+                            <div className="flex items-center justify-between text-sm">
+                              <span style={{ color: "var(--muted)" }}>
+                                {s.restricted} restricted
+                              </span>
+                              <span className="flex items-center gap-1.5 font-semibold">
+                                <Camera size={16} /> {data.cameras} cameras
+                              </span>
+                            </div>
+                          </section>
+                        </div>
+                        <div className="lg:col-span-7">
+                          <Trend history={records} />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="columns">
+                      <Lot data={data} admin={user.role === "admin"} />
+                      <div className="stack">
+                        <Suggestion data={data} />
+                        <section className="panel stack tabular-nums">
+                          <h3>
+                            Utilization{" "}
+                            <b className="ml-auto">
+                              {s.utilization === null ? "—" : s.utilization + "%"}
+                            </b>
+                          </h3>
+                          <progress value={s.utilization || 0} max="100" />
+                          <p>{s.restricted} restricted bays</p>
+                          <h3>
+                            <Camera size={18} /> Active cameras{" "}
+                            <b className="ml-auto">{data.cameras}</b>
+                          </h3>
                         </section>
-                      ))}
+                        <Trend history={records} />
+                      </div>
                     </div>
                   )}
-                  <div className="columns">
-                    <Lot data={data} admin={user.role === "admin"} />
-                    <div className="stack">
-                      <Suggestion data={data} />
-                      <section className="panel stack">
-                        <h3>
-                          Utilization{" "}
-                          <b className="ml-auto">
-                            {s.utilization === null ? "—" : s.utilization + "%"}
-                          </b>
-                        </h3>
-                        <progress value={s.utilization || 0} max="100" />
-                        <p>
-                          {s.restricted} restricted · Known unrestricted spaces
-                          only
-                        </p>
-                        <h3>
-                          <Camera size={18} /> Active cameras{" "}
-                          <b className="ml-auto">{data.cameras}</b>
-                        </h3>
-                      </section>
-                      <Trend history={records} />
-                      <Link to="/forecast" className="primary">
-                        Forecast demand <ArrowRight size={17} />
-                      </Link>
-                    </div>
-                  </div>
                 </>
               )}
             </>
