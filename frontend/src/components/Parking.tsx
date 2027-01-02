@@ -98,7 +98,7 @@ function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="reserve-dialog-title"
-        className="panel stack w-full max-w-sm shadow-2xl"
+        className="panel stack w-full max-w-md shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <h3 id="reserve-dialog-title" style={{ fontSize: 19 }}>
@@ -335,7 +335,13 @@ export function Suggestion({
   const nav = useNavigate();
   const r = data.recommendation;
   const driver = userRole && !["admin", "security"].includes(userRole);
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [snapshot, setSnapshot] = useState<{
+    id: string;
+    zone: string;
+    zoneName: string;
+    distance: number;
+    vehicle: string;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const lastTapRef = useRef(0);
@@ -345,11 +351,17 @@ export function Suggestion({
   const openConfirm = () => {
     if (!r || !driver) return;
     setErr("");
-    setConfirmOpen(true);
+    setSnapshot({
+      id: r.id,
+      zone: r.zone,
+      zoneName: zoneObj?.name ?? r.zone,
+      distance: r.distance,
+      vehicle: slotObj?.vehicle || "four",
+    });
   };
 
   const confirmBooking = async () => {
-    if (!r) return;
+    if (!snapshot) return;
     setBusy(true);
     setErr("");
     try {
@@ -357,14 +369,15 @@ export function Suggestion({
       const start = Math.ceil((Date.now() / 1000 + 900) / step) * step;
       const finish = start + 3600;
       await api.post("/api/campus/reserve", {
-        zone: r.zone,
-        slot: r.id,
-        kind: slotObj?.vehicle || "four",
+        zone: snapshot.zone,
+        slot: snapshot.id,
+        kind: snapshot.vehicle,
         start,
         finish,
       });
-      setConfirmOpen(false);
-      msg?.(`Reserved ${r.id}`);
+      const bookedId = snapshot.id;
+      setSnapshot(null);
+      msg?.(`Reserved ${bookedId}`);
       refresh?.();
       nav("/bookings");
     } catch (e) {
@@ -402,27 +415,29 @@ export function Suggestion({
             : "Try another zone or vehicle type."}
         </p>
         {r && driver && (
-          <small className="mt-1 inline-block font-semibold" style={{ color: "var(--blue)" }}>
+          <small
+            className="mt-1 inline-block font-semibold"
+            style={{ color: "#a7f3d0" }}
+          >
             Double-tap to reserve
           </small>
         )}
       </section>
-      {confirmOpen && r && (
+      {snapshot && (
         <ConfirmDialog
-          title={`Confirm ${r.id}?`}
-          detail={`${r.zone} · ${zoneObj?.name ?? r.zone} · ~${r.distance} m from gate · +15m to +75m IST`}
+          title={`Confirm ${snapshot.id}?`}
+          detail={`${snapshot.zone} · ${snapshot.zoneName} · ~${snapshot.distance} m from gate · +15m to +75m IST`}
           confirmLabel="Confirm reserve"
           busy={busy}
           error={err}
           secondaryLabel="Edit times"
           onSecondary={() => {
-            setConfirmOpen(false);
-            nav(
-              `/reserve?zone=${encodeURIComponent(r.zone)}&slot=${encodeURIComponent(r.id)}`,
-            );
+            const target = `/reserve?zone=${encodeURIComponent(snapshot.zone)}&slot=${encodeURIComponent(snapshot.id)}`;
+            setSnapshot(null);
+            nav(target);
           }}
           onCancel={() => {
-            setConfirmOpen(false);
+            setSnapshot(null);
             setErr("");
           }}
           onConfirm={confirmBooking}

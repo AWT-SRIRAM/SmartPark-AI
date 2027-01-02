@@ -186,28 +186,30 @@ export function PsgcasMap({ data }: { data: Data }) {
 
         {psgcasMapData.buildings
           .filter((b) => b.id !== 865705480)
+          .map((b) => (
+            <polygon
+              key={b.id}
+              points={b.points}
+              className="osm-building"
+              strokeWidth="0.8"
+            />
+          ))}
+        {psgcasMapData.buildings
+          .filter((b) => b.id !== 865705480 && BUILDING_LABELS[b.id])
           .map((b) => {
             const lbl = BUILDING_LABELS[b.id];
             return (
-              <g key={b.id}>
-                <polygon
-                  points={b.points}
-                  className="osm-building"
-                  strokeWidth="0.8"
-                />
-                {lbl && (
-                  <text
-                    x={b.center[0]}
-                    y={b.center[1] + (lbl.dy ?? 2)}
-                    textAnchor="middle"
-                    className="osm-label"
-                    fontWeight="600"
-                    style={{ fontSize: `${lbl.fontSize ?? 6.5}px` }}
-                  >
-                    {zoom === "full" && lbl.short ? lbl.short : lbl.text}
-                  </text>
-                )}
-              </g>
+              <text
+                key={`lbl-${b.id}`}
+                x={b.center[0]}
+                y={b.center[1] + (lbl.dy ?? 2)}
+                textAnchor="middle"
+                className="osm-label"
+                fontWeight="600"
+                style={{ fontSize: `${lbl.fontSize ?? 6.5}px`, pointerEvents: "none" }}
+              >
+                {zoom === "full" && lbl.short ? lbl.short : lbl.text}
+              </text>
             );
           })}
 
