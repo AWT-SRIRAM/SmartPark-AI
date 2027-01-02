@@ -288,7 +288,7 @@ export function Lot({
             {current.restricted
               ? "Restricted · "
               : current.reserved
-                ? "Reserved · physical state "
+                ? "Reserved · "
                 : ""}
             {current.stale ? "Stale or unseen" : current.status}
             {driver &&
@@ -335,6 +335,7 @@ export function Suggestion({
   const nav = useNavigate();
   const r = data.recommendation;
   const driver = userRole && !["admin", "security"].includes(userRole);
+  const defaultHours = userRole === "guest" ? 1 : 8;
   const [snapshot, setSnapshot] = useState<{
     id: string;
     zone: string;
@@ -367,7 +368,7 @@ export function Suggestion({
     try {
       const step = 300;
       const start = Math.ceil((Date.now() / 1000 + 900) / step) * step;
-      const finish = start + 3600;
+      const finish = start + defaultHours * 3600;
       await api.post("/api/campus/reserve", {
         zone: snapshot.zone,
         slot: snapshot.id,
@@ -426,7 +427,7 @@ export function Suggestion({
       {snapshot && (
         <ConfirmDialog
           title={`Confirm ${snapshot.id}?`}
-          detail={`${snapshot.zone} · ${snapshot.zoneName} · ~${snapshot.distance} m from gate · +15m to +75m IST`}
+          detail={`${snapshot.zone} · ${snapshot.zoneName} · ~${snapshot.distance} m · ${defaultHours} ${defaultHours === 1 ? "hr" : "hrs"}`}
           confirmLabel="Confirm reserve"
           busy={busy}
           error={err}

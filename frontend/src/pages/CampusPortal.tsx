@@ -326,9 +326,7 @@ function Verify({ user, msg, refresh, data }: Props) {
                 ? "Student details"
                 : "Faculty details"}
           </h2>
-          <p className="notice">
-            Demo only · Use DEMO- IDs and 000 phone numbers.
-          </p>
+          <p className="notice">Use DEMO- IDs and 000 phone numbers.</p>
           <div className="campus-grid">
             <label>
               {student ? "Roll number" : guest ? "Guest ID" : "Faculty ID"}
@@ -405,8 +403,8 @@ function Verify({ user, msg, refresh, data }: Props) {
             )}
           </div>
           <label>
-            <input type="checkbox" required name="consent" /> I am submitting
-            fictional details for this 90-day demonstration.
+            <input type="checkbox" required name="consent" /> I confirm these are
+            demo details.
           </label>
           <button className="primary" disabled={busy}>
             Submit for review
@@ -419,11 +417,12 @@ function Verify({ user, msg, refresh, data }: Props) {
 function Reserve({ data, user, msg, refresh }: Props) {
   const [params] = useSearchParams();
   const { value: p, error } = useResource<Profile | null>("profile", data.ts);
+  const defaultDurationMin = user.role === "guest" ? 60 : 480;
   const [zone, select] = useState(() => params.get("zone") || ""),
     [slot, pickSlot] = useState(() => params.get("slot") || ""),
     [formError, setFormError] = useState(""),
     [startDefault] = useState(() => istInput(15)),
-    [finishDefault] = useState(() => istInput(75)),
+    [finishDefault] = useState(() => istInput(15 + defaultDurationMin)),
     [busy, wait] = useState(false);
   if (error) return <p role="alert">{error}</p>;
   if (p === undefined) return <p>Checking eligibility…</p>;
@@ -487,10 +486,9 @@ function Reserve({ data, user, msg, refresh }: Props) {
         <h2>
           {p.kind === "two" ? "Two-wheeler" : "Four-wheeler"} · {p.plate}
         </h2>
-        <p>Times in IST</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label htmlFor="reserve-start">
-            Arrival
+            Arrival (IST)
             <input
               id="reserve-start"
               name="start"
@@ -500,7 +498,7 @@ function Reserve({ data, user, msg, refresh }: Props) {
             />
           </label>
           <label htmlFor="reserve-finish">
-            Departure
+            Departure (IST)
             <input
               id="reserve-finish"
               name="finish"
@@ -557,7 +555,7 @@ function Reserve({ data, user, msg, refresh }: Props) {
         </div>
         {slotReset && (
           <p role="status">
-            Previous bay changed on live refresh — selected {effectiveSlot || "none"}.
+            Bay updated to {effectiveSlot || "none"}.
           </p>
         )}
         {formError && <p role="alert">{formError}</p>}
@@ -567,7 +565,7 @@ function Reserve({ data, user, msg, refresh }: Props) {
         >
           {user.role === "guest"
             ? "Request guest approval"
-            : "Confirm demo reservation"}
+            : "Confirm reservation"}
         </button>
       </form>
       <Entrance embedded />
@@ -785,7 +783,7 @@ function Bookings({ user, msg, data, refresh }: Props) {
                   {b.exit && " · Checked out " + date(b.exit)}
                 </p>
               )}
-              {b.status === "leaving" && <p>Waiting for physical clearance.</p>}
+              {b.status === "leaving" && <p>Awaiting exit</p>}
               <div className="tabs">
                 {staff && button("details", "View assignment")}
                 {user.role === "admin" && b.status === "pending" && (
@@ -817,10 +815,7 @@ function Bookings({ user, msg, data, refresh }: Props) {
               {detail?.id === b.id && detail.p && <ProfileCard p={detail.p} />}
               {pass?.id === b.id && b.status === "approved" && (
                 <div className="flex flex-col items-center gap-3 pt-2">
-                  <p>
-                    Entry window ends {date(b.deadline)} IST · Keep this pass
-                    private.
-                  </p>
+                  <p>Expires {date(b.deadline)} IST</p>
                   <QRCodeSVG
                     className="qr"
                     size={240}

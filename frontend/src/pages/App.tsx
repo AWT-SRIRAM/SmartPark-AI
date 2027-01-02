@@ -79,7 +79,7 @@ function Login({ login }: { login: (u: User) => void }) {
       <article>
         <Brand />
         <div className="intro">
-          <div className="kicker">PSGCAS SMARTPARK AI · CAMPUS DEMO</div>
+          <div className="kicker">PSGCAS SMARTPARK AI</div>
           <h1>
             Find a space.
             <br />
@@ -497,9 +497,7 @@ export default function App() {
           ) : path === "/notifications" ? (
             <Notifications />
           ) : error ? (
-            <div role="alert">
-              Unable to refresh. Recommendations paused. Retrying automatically.
-            </div>
+            <div role="alert">Connection lost. Retrying…</div>
           ) : !data || !s ? (
             <p>Loading availability…</p>
           ) : path === "/operations" && staff ? (
