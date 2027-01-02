@@ -684,7 +684,12 @@ export default function App() {
 
                       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                         <div className="stack lg:col-span-5">
-                          <Suggestion data={data} />
+                          <Suggestion
+                            data={data}
+                            userRole={user.role}
+                            msg={msg}
+                            refresh={refresh}
+                          />
                           <section className="panel stack tabular-nums">
                             <h3>
                               Utilization{" "}
@@ -712,9 +717,18 @@ export default function App() {
                     </>
                   ) : (
                     <div className="columns">
-                      <Lot data={data} admin={user.role === "admin"} />
+                      <Lot
+                        data={data}
+                        admin={user.role === "admin"}
+                        userRole={user.role}
+                      />
                       <div className="stack">
-                        <Suggestion data={data} />
+                        <Suggestion
+                          data={data}
+                          userRole={user.role}
+                          msg={msg}
+                          refresh={refresh}
+                        />
                         <section className="panel stack tabular-nums">
                           <h3>
                             Utilization{" "}

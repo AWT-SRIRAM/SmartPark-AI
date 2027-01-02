@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { api } from "../api/client";
 import { PsgcasMap } from "./PsgcasMap";
 import {
   CarFront,
@@ -58,10 +60,109 @@ export function Trend({ history }: { history: Sample[] }) {
     </Suspense>
   );
 }
-export function Lot({ data, admin }: { data: Data; admin: boolean }) {
+function ConfirmDialog({
+  title,
+  detail,
+  confirmLabel,
+  busy = false,
+  error = "",
+  secondaryLabel,
+  onSecondary,
+  onCancel,
+  onConfirm,
+}: {
+  title: string;
+  detail: string;
+  confirmLabel: string;
+  busy?: boolean;
+  error?: string;
+  secondaryLabel?: string;
+  onSecondary?: () => void;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[2px]"
+      onClick={onCancel}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reserve-dialog-title"
+        className="panel stack w-full max-w-sm shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3 id="reserve-dialog-title" style={{ fontSize: 19 }}>
+          {title}
+        </h3>
+        <p>{detail}</p>
+        {error && (
+          <p role="alert" style={{ color: "#dc2626", fontWeight: 600 }}>
+            {error}
+          </p>
+        )}
+        <div className="flex flex-wrap justify-end gap-2 pt-1">
+          <button
+            type="button"
+            className="secondary"
+            style={{ width: "auto", padding: "10px 14px" }}
+            onClick={onCancel}
+          >
+            Cancel
+          </button>
+          {secondaryLabel && onSecondary && (
+            <button
+              type="button"
+              className="secondary"
+              style={{ width: "auto", padding: "10px 14px" }}
+              onClick={onSecondary}
+            >
+              {secondaryLabel}
+            </button>
+          )}
+          <button
+            type="button"
+            className="primary"
+            disabled={busy}
+            style={{ width: "auto", padding: "10px 16px" }}
+            onClick={onConfirm}
+          >
+            {busy ? "Reserving…" : confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+export function Lot({
+  data,
+  admin,
+  userRole,
+}: {
+  data: Data;
+  admin: boolean;
+  userRole?: string;
+}) {
+  const nav = useNavigate();
   const [selected, pick] = useState("");
+  const [pending, setPending] = useState<{
+    slot: string;
+    zone: string;
+    zoneName: string;
+    vehicle: string;
+  } | null>(null);
   const current = data.slots.find((s) => s.id === selected);
   const rec = data.recommendation;
+  const driver = userRole && !["admin", "security"].includes(userRole);
   return (
     <>
       <section className="panel lot">
@@ -140,7 +241,24 @@ export function Lot({ data, admin }: { data: Data; admin: boolean }) {
                               (s.restricted ? "restricted " : "") +
                               s.status
                             }
-                            onClick={() => pick(s.id)}
+                            onClick={() => {
+                              pick(s.id);
+                              if (
+                                driver &&
+                                !s.restricted &&
+                                !s.reserved &&
+                                !s.stale &&
+                                s.status === "available" &&
+                                (z.audience === "all" || z.audience === userRole)
+                              ) {
+                                setPending({
+                                  slot: s.id,
+                                  zone: z.id,
+                                  zoneName: z.name,
+                                  vehicle: s.vehicle,
+                                });
+                              }
+                            }}
                             className={
                               "bay " +
                               (s.restricted
@@ -173,6 +291,11 @@ export function Lot({ data, admin }: { data: Data; admin: boolean }) {
                 ? "Reserved · physical state "
                 : ""}
             {current.stale ? "Stale or unseen" : current.status}
+            {driver &&
+              data.zones.find((z) => z.id === current.zone)?.audience ===
+                "faculty" &&
+              userRole !== "faculty" &&
+              " · Faculty-only zone"}
             {admin && (
               <a href={"#/bookings?bay=" + encodeURIComponent(current.id)}>
                 {" "}
@@ -182,25 +305,129 @@ export function Lot({ data, admin }: { data: Data; admin: boolean }) {
           </p>
         )}
       </section>
+      {pending && (
+        <ConfirmDialog
+          title={`Reserve ${pending.slot}?`}
+          detail={`${pending.zone} · ${pending.zoneName} · ${pending.vehicle}-wheeler`}
+          confirmLabel="Continue to reserve"
+          onCancel={() => setPending(null)}
+          onConfirm={() => {
+            const target = `/reserve?zone=${encodeURIComponent(pending.zone)}&slot=${encodeURIComponent(pending.slot)}`;
+            setPending(null);
+            nav(target);
+          }}
+        />
+      )}
     </>
   );
 }
-export function Suggestion({ data }: { data: Data }) {
+export function Suggestion({
+  data,
+  userRole,
+  msg,
+  refresh,
+}: {
+  data: Data;
+  userRole?: string;
+  msg?: (s: string) => void;
+  refresh?: () => void;
+}) {
+  const nav = useNavigate();
   const r = data.recommendation;
+  const driver = userRole && !["admin", "security"].includes(userRole);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const lastTapRef = useRef(0);
+  const zoneObj = r ? data.zones.find((z) => z.id === r.zone) : undefined;
+  const slotObj = r ? data.slots.find((s) => s.id === r.id) : undefined;
+
+  const openConfirm = () => {
+    if (!r || !driver) return;
+    setErr("");
+    setConfirmOpen(true);
+  };
+
+  const confirmBooking = async () => {
+    if (!r) return;
+    setBusy(true);
+    setErr("");
+    try {
+      const step = 300;
+      const start = Math.ceil((Date.now() / 1000 + 900) / step) * step;
+      const finish = start + 3600;
+      await api.post("/api/campus/reserve", {
+        zone: r.zone,
+        slot: r.id,
+        kind: slotObj?.vehicle || "four",
+        start,
+        finish,
+      });
+      setConfirmOpen(false);
+      msg?.(`Reserved ${r.id}`);
+      refresh?.();
+      nav("/bookings");
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <section className="suggest">
-      <h3>
-        <Navigation size={17} /> Nearest space
-      </h3>
-      <strong>{r ? r.id : "None free"}</strong>
-      <p>
-        {r
-          ? data.zones.find((z) => z.id === r.zone)?.name +
-            " · ~" +
-            r.distance +
-            " m from gate"
-          : "Try another zone or vehicle type."}
-      </p>
-    </section>
+    <>
+      <section
+        className="suggest"
+        style={r && driver ? { cursor: "pointer", userSelect: "none" } : undefined}
+        title={r && driver ? "Double-tap to reserve" : undefined}
+        onDoubleClick={openConfirm}
+        onPointerUp={(e) => {
+          if (e.pointerType !== "touch" || !r || !driver) return;
+          const nowMs = Date.now();
+          if (nowMs - lastTapRef.current < 350) {
+            lastTapRef.current = 0;
+            openConfirm();
+          } else {
+            lastTapRef.current = nowMs;
+          }
+        }}
+      >
+        <h3>
+          <Navigation size={17} /> Nearest space
+        </h3>
+        <strong>{r ? r.id : "None free"}</strong>
+        <p>
+          {r
+            ? `${zoneObj?.name ?? r.zone} · ~${r.distance} m from gate`
+            : "Try another zone or vehicle type."}
+        </p>
+        {r && driver && (
+          <small className="mt-1 inline-block font-semibold" style={{ color: "var(--blue)" }}>
+            Double-tap to reserve
+          </small>
+        )}
+      </section>
+      {confirmOpen && r && (
+        <ConfirmDialog
+          title={`Confirm ${r.id}?`}
+          detail={`${r.zone} · ${zoneObj?.name ?? r.zone} · ~${r.distance} m from gate · +15m to +75m IST`}
+          confirmLabel="Confirm reserve"
+          busy={busy}
+          error={err}
+          secondaryLabel="Edit times"
+          onSecondary={() => {
+            setConfirmOpen(false);
+            nav(
+              `/reserve?zone=${encodeURIComponent(r.zone)}&slot=${encodeURIComponent(r.id)}`,
+            );
+          }}
+          onCancel={() => {
+            setConfirmOpen(false);
+            setErr("");
+          }}
+          onConfirm={confirmBooking}
+        />
+      )}
+    </>
   );
 }

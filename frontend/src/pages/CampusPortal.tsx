@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { BrandLogo } from "../components/Logo";
 import { api } from "../api/client";
@@ -417,9 +417,10 @@ function Verify({ user, msg, refresh, data }: Props) {
   );
 }
 function Reserve({ data, user, msg, refresh }: Props) {
+  const [params] = useSearchParams();
   const { value: p, error } = useResource<Profile | null>("profile", data.ts);
-  const [zone, select] = useState(""),
-    [slot, pickSlot] = useState(""),
+  const [zone, select] = useState(() => params.get("zone") || ""),
+    [slot, pickSlot] = useState(() => params.get("slot") || ""),
     [formError, setFormError] = useState(""),
     [startDefault] = useState(() => istInput(15)),
     [finishDefault] = useState(() => istInput(75)),
