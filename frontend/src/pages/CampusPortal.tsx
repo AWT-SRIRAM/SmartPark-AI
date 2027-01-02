@@ -488,27 +488,31 @@ function Reserve({ data, user, msg, refresh }: Props) {
         </h2>
         <p>Times in IST</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label>
+          <label htmlFor="reserve-start">
             Arrival
             <input
+              id="reserve-start"
               name="start"
               type="datetime-local"
               defaultValue={startDefault}
               required
             />
           </label>
-          <label>
+          <label htmlFor="reserve-finish">
             Departure
             <input
+              id="reserve-finish"
               name="finish"
               type="datetime-local"
               defaultValue={finishDefault}
               required
             />
           </label>
-          <label>
+          <label htmlFor="reserve-zone">
             Zone
             <select
+              id="reserve-zone"
+              name="zone"
               value={active.id}
               onChange={(e) => {
                 select(e.target.value);
@@ -526,9 +530,10 @@ function Reserve({ data, user, msg, refresh }: Props) {
           {active.capacity ? (
             <p>Unmarked zone</p>
           ) : (
-            <label>
+            <label htmlFor="reserve-slot">
               Bay
               <select
+                id="reserve-slot"
                 key={active.id}
                 name="slot"
                 value={effectiveSlot}
@@ -810,7 +815,7 @@ function Bookings({ user, msg, data, refresh }: Props) {
               </div>
               {detail?.id === b.id && detail.p && <ProfileCard p={detail.p} />}
               {pass?.id === b.id && b.status === "approved" && (
-                <>
+                <div className="flex flex-col items-center gap-3 pt-2">
                   <p>
                     Entry window ends {date(b.deadline)} IST · Keep this pass
                     private.
@@ -833,7 +838,7 @@ function Bookings({ user, msg, data, refresh }: Props) {
                   >
                     Copy pass code
                   </button>
-                </>
+                </div>
               )}
             </section>
           );

@@ -38,12 +38,12 @@ const BUILDING_LABELS: Record<
 > = {
   865705428: { text: "C-Block (Admin)", short: "C-Block", fontSize: 7.5 },
   865705453: { text: "A-Block", fontSize: 7.5 },
-  1552990595: { text: "A-Block", fontSize: 7.5 },
+  1552990595: { text: "A-Block (Annex)", fontSize: 6.2 },
   1429001827: { text: "E-Block", fontSize: 7.5 },
   865705476: { text: "F-Block", fontSize: 7.5 },
   1429335693: { text: "G-Block", fontSize: 7.5 },
   865705478: { text: "Library (I)", fontSize: 7 },
-  865705456: { text: "Gym", dy: 12, fontSize: 6.2 },
+  865705456: { text: "Gym", dy: 15, fontSize: 6.0 },
   865705479: { text: "Indoor (R)", fontSize: 6.5 },
   865705433: { text: "L / Maint.", fontSize: 6.2 },
   1429001829: { text: "Brahmam Hall", fontSize: 6.2 },
@@ -252,7 +252,7 @@ export function PsgcasMap({ data }: { data: Data }) {
           const free = zoneFree(z, data);
           const full = free === 0;
           const fill = z.emergency || full ? "#ef4444" : z.audience === "faculty" ? "#64748b" : "#2563eb";
-          const badge = full ? "FULL" : free === null ? "?" : String(free);
+          const badge = full ? "FULL" : free === null ? null : String(free);
           return (
             <g
               key={z.id}
@@ -260,7 +260,7 @@ export function PsgcasMap({ data }: { data: Data }) {
               style={{ cursor: "pointer" }}
               role="button"
               tabIndex={0}
-              aria-label={`${z.id} ${z.name}, ${badge} free, ${z.audience}`}
+              aria-label={`${z.id} ${z.name}, ${badge ?? "filtered"} free, ${z.audience}`}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -294,7 +294,7 @@ export function PsgcasMap({ data }: { data: Data }) {
                   fontSize="8.2"
                   fontWeight="700"
                 >
-                  {z.id} · {badge}
+                  {badge === null ? z.id : `${z.id} · ${badge}`}
                 </text>
                 <text
                   x="0"

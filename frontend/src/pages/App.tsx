@@ -692,10 +692,12 @@ export default function App() {
                                 {s.utilization === null ? "—" : s.utilization + "%"}
                               </b>
                             </h3>
-                            <progress value={s.utilization || 0} max="100" />
+                            <div className="zone-bar" style={{ marginTop: 0, height: 8 }}>
+                              <div style={{ width: `${s.utilization || 0}%` }} />
+                            </div>
                             <div className="flex items-center justify-between text-sm">
                               <span style={{ color: "var(--muted)" }}>
-                                {s.restricted} restricted
+                                {s.restricted} restricted {s.restricted === 1 ? "bay" : "bays"}
                               </span>
                               <span className="flex items-center gap-1.5 font-semibold">
                                 <Camera size={16} /> {data.cameras} cameras
@@ -720,8 +722,12 @@ export default function App() {
                               {s.utilization === null ? "—" : s.utilization + "%"}
                             </b>
                           </h3>
-                          <progress value={s.utilization || 0} max="100" />
-                          <p>{s.restricted} restricted bays</p>
+                          <div className="zone-bar" style={{ marginTop: 0, height: 8 }}>
+                            <div style={{ width: `${s.utilization || 0}%` }} />
+                          </div>
+                          <p>
+                            {s.restricted} restricted {s.restricted === 1 ? "bay" : "bays"}
+                          </p>
                           <h3>
                             <Camera size={18} /> Active cameras{" "}
                             <b className="ml-auto">{data.cameras}</b>
